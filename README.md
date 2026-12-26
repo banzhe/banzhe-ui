@@ -1,6 +1,9 @@
 # banzhe-ui
 
-Solid 2 + Kobalte 2 + Tailwind CSS v4 component & theme registry, distributed directly via the official `shadcn` GitHub Registry workflow (zero build/hosting required).
+Solid 2 + Kobalte 2 + Tailwind CSS v4 component & theme registry, distributed directly via the official `shadcn` GitHub Registry workflow (zero hosting required) and published with a live preview + static namespace registry on GitHub Pages.
+
+- **Live Showcase**: https://banzhe.github.io/banzhe-ui/
+- **Static Registry**: `https://banzhe.github.io/banzhe-ui/r/{name}.json`
 
 ## Requirements
 
@@ -35,23 +38,26 @@ Create a minimal `components.json` in your Solid 2 project root (official `shadc
     "ui": "@/components/ui",
     "lib": "@/lib",
     "hooks": "@/hooks"
+  },
+  "registries": {
+    "@banzhe": "https://banzhe.github.io/banzhe-ui/r/{name}.json"
   }
 }
 ```
 
-Then install the foundation bundle (`cn.ts` + `tokens.css` + `kobalte.css` + `base.css`) in one command:
+Then install the foundation bundle (`cn.ts` + `tokens.css` + `kobalte.css` + `base.css`) in one command (using either the `@banzhe` namespace or direct GitHub shorthand):
 
 ```bash
+npx shadcn@latest add @banzhe/core
+# or directly from GitHub:
 npx shadcn@latest add banzhe/banzhe-ui/core
 ```
 
 Or install only the minimal theme CSS without global `@layer base` defaults:
 
 ```bash
-npx shadcn@latest add banzhe/banzhe-ui/cn banzhe/banzhe-ui/theme-css
+npx shadcn@latest add @banzhe/cn @banzhe/theme-css
 ```
-
-> **Private repository note**: While this repo is private, ensure `gh auth login` is active or pass `GH_TOKEN=$(gh auth token)` before running `npx shadcn@latest ...`.
 
 ### 2. Import the Layered CSS
 
@@ -70,13 +76,15 @@ Dark mode is toggled via `<html data-theme="dark">` (you can optionally install 
 ### 3. Add Components
 
 ```bash
+npx shadcn@latest add @banzhe/button @banzhe/dialog @banzhe/select
+# or directly from GitHub without configuring registries:
 npx shadcn@latest add banzhe/banzhe-ui/button banzhe/banzhe-ui/dialog banzhe/banzhe-ui/select
 ```
 
 Preview diffs without modifying files:
 
 ```bash
-npx shadcn@latest add banzhe/banzhe-ui/dialog --diff
+npx shadcn@latest add @banzhe/dialog --diff
 ```
 
 ## Available Registry Items

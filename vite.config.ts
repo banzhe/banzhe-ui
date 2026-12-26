@@ -4,6 +4,7 @@ import solid from '@solidjs/vite-plugin'
 import { defineConfig } from 'vite-plus'
 
 export default defineConfig(({ command }) => ({
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [solid(), tailwindcss()],
   lint: {
     ignorePatterns: ['dist/**'],
