@@ -1,0 +1,290 @@
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, extname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT_DIR = resolve(fileURLToPath(new URL('..', import.meta.url)))
+const REPO = 'banzhe/banzhe-ui'
+const HOMEPAGE = `https://github.com/${REPO}`
+
+const refArgIndex = process.argv.indexOf('--ref')
+const REF = refArgIndex !== -1 ? (process.argv[refArgIndex + 1]?.trim() ?? '') : ''
+
+function registryRef(name: string): string {
+  return REF ? `${REPO}/${name}#${REF}` : `${REPO}/${name}`
+}
+
+const pkg = JSON.parse(readFileSync(join(ROOT_DIR, 'package.json'), 'utf8')) as {
+  dependencies?: Record<string, string>
+}
+const PKG_DEPS = pkg.dependencies ?? {}
+
+// Peer runtime packages expected to exist in every Solid 2 host app.
+const HOST_PEERS = new Set(['solid-js', '@solidjs/web'])
+
+interface RegistryFile {
+  path: string
+  type: 'registry:ui' | 'registry:lib' | 'registry:file'
+  target?: string
+}
+
+interface RegistryItem {
+  name: string
+  type: 'registry:base' | 'registry:ui' | 'registry:lib' | 'registry:item'
+  title: string
+  description: string
+  dependencies?: string[]
+  registryDependencies?: string[]
+  files?: RegistryFile[]
+  config?: Record<string, unknown>
+}
+
+const DESCRIPTIONS: Record<string, { title: string; description: string }> = {
+  cn: {
+    title: 'Class Merge Utility',
+    description: 'clsx + tailwind-merge configured with custom card/popover/focus tokens.',
+  },
+  theme: {
+    title: 'Theme Helper',
+    description: 'Lightweight data-theme light/dark toggle and localStorage persistence helper.',
+  },
+  styles: {
+    title: 'Shared UI Surface Styles',
+    description: 'Shared floating surface, option row, label, and separator utility classes.',
+  },
+  badge: { title: 'Badge', description: 'Status and metadata badge with semantic variants.' },
+  button: {
+    title: 'Button',
+    description: 'Button primitive with semantic variants, sizes, and loading spinner state.',
+  },
+  card: { title: 'Card', description: 'Elevated card container with header, title, and content.' },
+  checkbox: { title: 'Checkbox', description: 'Kobalte-powered accessible checkbox.' },
+  collapsible: { title: 'Collapsible', description: 'Kobalte-powered expandable section.' },
+  combobox: { title: 'Combobox', description: 'Kobalte-powered searchable combobox.' },
+  'context-menu': { title: 'Context Menu', description: 'Kobalte-powered right-click menu.' },
+  dialog: { title: 'Dialog', description: 'Kobalte-powered modal dialog with backdrop motion.' },
+  drawer: {
+    title: 'Drawer',
+    description: 'Right/bottom slide-over panel built on Kobalte Dialog.',
+  },
+  'dropdown-menu': {
+    title: 'Dropdown Menu',
+    description: 'Kobalte-powered dropdown action menu.',
+  },
+  'empty-state': {
+    title: 'Empty State',
+    description: 'Placeholder block for empty views and zero-result states.',
+  },
+  field: {
+    title: 'Field',
+    description: 'Form field wrapper with label, description, and error message layout.',
+  },
+  input: { title: 'Input', description: 'Styled text input and shared inputBaseClass.' },
+  'number-input': {
+    title: 'Number Input',
+    description: 'Draft-buffered numeric input with validation and range clamping.',
+  },
+  popover: { title: 'Popover', description: 'Kobalte-powered anchored floating popover.' },
+  progress: { title: 'Progress', description: 'Kobalte-powered determinate progress bar.' },
+  select: { title: 'Select', description: 'Kobalte-powered custom select listbox.' },
+  separator: { title: 'Separator', description: 'Kobalte-powered horizontal/vertical divider.' },
+  spinner: { title: 'Spinner', description: 'Accessible animated loading spinner.' },
+  switch: { title: 'Switch', description: 'Kobalte-powered toggle switch.' },
+  tabs: { title: 'Tabs', description: 'Kobalte-powered tabbed navigation.' },
+  textarea: { title: 'Textarea', description: 'Multi-line text input matching Input styling.' },
+  toast: {
+    title: 'Toast',
+    description: 'Kobalte-powered imperative showToast() and AppToaster region.',
+  },
+  tooltip: {
+    title: 'Tooltip',
+    description: 'Kobalte-powered tooltip with SimpleTooltip convenience wrapper.',
+  },
+}
+
+const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g
+
+function extractPackageName(specifier: string): string {
+  if (specifier.startsWith('@')) {
+    const [scope, name] = specifier.split('/')
+    return `${scope}/${name}`
+  }
+  return specifier.split('/')[0] ?? specifier
+}
+
+function parseSourceDeps(relPath: string): {
+  dependencies: string[]
+  registryDependencies: string[]
+} {
+  const source = readFileSync(join(ROOT_DIR, relPath), 'utf8')
+  const deps = new Set<string>()
+  const regDeps = new Set<string>()
+
+  for (const match of source.matchAll(IMPORT_RE)) {
+    const spec = match[1]
+    if (!spec) continue
+
+    if (spec.startsWith('./') || spec.startsWith('../')) {
+      throw new Error(
+        `Relative import "${spec}" in ${relPath} will not be rewritten by shadcn CLI. Use "@/..." aliases instead.`,
+      )
+    }
+
+    if (spec.startsWith('@/lib/')) {
+      const libName = spec.slice('@/lib/'.length)
+      regDeps.add(registryRef(libName))
+      continue
+    }
+
+    if (spec.startsWith('@/components/ui/')) {
+      const uiName = spec.slice('@/components/ui/'.length)
+      regDeps.add(registryRef(uiName))
+      continue
+    }
+
+    if (spec.startsWith('@/')) {
+      throw new Error(`Unmapped alias import "${spec}" in ${relPath}.`)
+    }
+
+    const pkgName = extractPackageName(spec)
+    if (HOST_PEERS.has(pkgName)) continue
+
+    const version = PKG_DEPS[pkgName]
+    deps.add(version ? `${pkgName}@${version}` : pkgName)
+  }
+
+  return {
+    dependencies: [...deps].sort(),
+    registryDependencies: [...regDeps].sort(),
+  }
+}
+
+function toTitle(name: string): string {
+  return name
+    .split('-')
+    .map((part) => (part[0] ? part[0].toUpperCase() + part.slice(1) : ''))
+    .join(' ')
+}
+
+function buildItems(): RegistryItem[] {
+  const items: RegistryItem[] = []
+
+  // 1. One-shot Solid 2 + Tailwind v4 bootstrap preset (registry:base)
+  items.push({
+    name: 'init',
+    type: 'registry:base',
+    title: 'banzhe-ui Base Setup',
+    description:
+      'Bootstrap components.json for Solid 2 + Tailwind v4 and install cn utility plus layered CSS files.',
+    registryDependencies: [registryRef('cn'), registryRef('theme-css'), registryRef('base-css')],
+    config: {
+      style: 'default',
+      rsc: false,
+      tsx: true,
+      tailwind: {
+        config: '',
+        css: 'src/styles/app.css',
+        baseColor: 'slate',
+        cssVariables: false,
+      },
+      iconLibrary: 'lucide',
+      aliases: {
+        components: '@/components',
+        utils: '@/lib/cn',
+        ui: '@/components/ui',
+        lib: '@/lib',
+        hooks: '@/hooks',
+      },
+    },
+  })
+
+  // 2. Layered CSS files (copied verbatim via registry:file)
+  items.push({
+    name: 'theme-css',
+    type: 'registry:item',
+    title: 'Theme & Kobalte Motion CSS',
+    description:
+      'Design tokens (@theme + [data-theme="dark"]) and Kobalte open/close animation rules (.ui-*).',
+    files: [
+      {
+        path: 'src/styles/tokens.css',
+        type: 'registry:file',
+        target: '~/src/styles/tokens.css',
+      },
+      {
+        path: 'src/styles/kobalte.css',
+        type: 'registry:file',
+        target: '~/src/styles/kobalte.css',
+      },
+    ],
+  })
+
+  items.push({
+    name: 'base-css',
+    type: 'registry:item',
+    title: 'Optional Global Base CSS',
+    description:
+      'Optional @layer base defaults (canvas bg, border color, focus ring, thin scrollbars) and utilities.',
+    files: [
+      {
+        path: 'src/styles/base.css',
+        type: 'registry:file',
+        target: '~/src/styles/base.css',
+      },
+    ],
+  })
+
+  // 3. Utility modules in src/lib/
+  for (const file of readdirSync(join(ROOT_DIR, 'src/lib')).sort()) {
+    if (!file.endsWith('.ts')) continue
+    const name = basename(file, extname(file))
+    const relPath = `src/lib/${file}`
+    const { dependencies, registryDependencies } = parseSourceDeps(relPath)
+    const meta = DESCRIPTIONS[name] ?? { title: toTitle(name), description: `${name} utility.` }
+
+    const item: RegistryItem = {
+      name,
+      type: 'registry:lib',
+      title: meta.title,
+      description: meta.description,
+      files: [{ path: relPath, type: 'registry:lib' }],
+    }
+    if (dependencies.length > 0) item.dependencies = dependencies
+    if (registryDependencies.length > 0) item.registryDependencies = registryDependencies
+    items.push(item)
+  }
+
+  // 4. UI components & shared styles in src/components/ui/
+  for (const file of readdirSync(join(ROOT_DIR, 'src/components/ui')).sort()) {
+    if (!file.endsWith('.ts') && !file.endsWith('.tsx')) continue
+    const name = basename(file, extname(file))
+    const relPath = `src/components/ui/${file}`
+    const { dependencies, registryDependencies } = parseSourceDeps(relPath)
+    const meta = DESCRIPTIONS[name] ?? { title: toTitle(name), description: `${name} component.` }
+
+    const item: RegistryItem = {
+      name,
+      type: 'registry:ui',
+      title: meta.title,
+      description: meta.description,
+      files: [{ path: relPath, type: 'registry:ui' }],
+    }
+    if (dependencies.length > 0) item.dependencies = dependencies
+    if (registryDependencies.length > 0) item.registryDependencies = registryDependencies
+    items.push(item)
+  }
+
+  return items
+}
+
+const registry = {
+  $schema: 'https://ui.shadcn.com/schema/registry.json',
+  name: 'banzhe-ui',
+  homepage: HOMEPAGE,
+  items: buildItems(),
+}
+
+const outPath = join(ROOT_DIR, 'registry.json')
+writeFileSync(outPath, `${JSON.stringify(registry, null, 2)}\n`, 'utf8')
+console.log(
+  `Generated registry.json with ${registry.items.length} items${REF ? ` (ref: #${REF})` : ''}.`,
+)

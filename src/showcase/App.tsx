@@ -1,0 +1,458 @@
+import {
+  Bell,
+  ChevronDown,
+  Inbox,
+  Menu,
+  Moon,
+  PanelRight,
+  SlidersHorizontal,
+  Sparkles,
+  Sun,
+} from '@lucide/solid'
+import { createSignal, Show } from 'solid-js'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxControl,
+  ComboboxInput,
+  ComboboxItem,
+} from '@/components/ui/combobox'
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuGroupLabel,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroupLabel,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { EmptyState } from '@/components/ui/empty-state'
+import { Field } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { NumberInput } from '@/components/ui/number-input'
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import { Progress } from '@/components/ui/progress'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
+import { Spinner } from '@/components/ui/spinner'
+import { Switch } from '@/components/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
+import { AppToaster, showToast } from '@/components/ui/toast'
+import { SimpleTooltip } from '@/components/ui/tooltip'
+import { getActiveTheme, type Theme, toggleTheme } from '@/lib/theme'
+
+const FRAMEWORKS = ['Solid 2', 'Kobalte 2', 'Tailwind v4', 'Vite+']
+
+export function App() {
+  const [theme, setTheme] = createSignal<Theme>(getActiveTheme())
+  const [checked, setChecked] = createSignal(true)
+  const [enabled, setEnabled] = createSignal(true)
+  const [limit, setLimit] = createSignal<number | undefined>(512)
+  const [selected, setSelected] = createSignal<string | null>('Kobalte 2')
+  const [comboValue, setComboValue] = createSignal<string | null>('Solid 2')
+  const [showHidden, setShowHidden] = createSignal(false)
+  const [progress, setProgress] = createSignal(68)
+  const [loadingBtn, setLoadingBtn] = createSignal(false)
+
+  const handleToggleTheme = () => {
+    setTheme(toggleTheme())
+  }
+
+  const triggerLoading = () => {
+    setLoadingBtn(true)
+    window.setTimeout(() => setLoadingBtn(false), 800)
+  }
+
+  return (
+    <div class="min-h-dvh bg-canvas text-ink">
+      <AppToaster />
+
+      <header class="sticky top-0 z-30 border-b border-border bg-surface/85 backdrop-blur-md">
+        <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+          <div class="flex items-center gap-3">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
+              <Sparkles class="size-5" />
+            </span>
+            <div>
+              <h1 class="text-base font-semibold tracking-tight text-ink">banzhe-ui</h1>
+              <p class="text-xs text-ink-muted">Solid 2 + Kobalte 2 + Tailwind CSS v4 Registry</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <Badge variant="brand">24 Components</Badge>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleToggleTheme}
+              aria-label="Toggle theme"
+            >
+              <Show when={theme() === 'dark'} fallback={<Moon class="size-4" />}>
+                <Sun class="size-4" />
+              </Show>
+              <span>{theme() === 'dark' ? 'Light' : 'Dark'}</span>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-8">
+        <div class="grid gap-6 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Buttons & Badges</CardTitle>
+              <CardDescription>
+                Semantic variants, loading spinner, and status pills.
+              </CardDescription>
+            </CardHeader>
+            <CardContent class="flex flex-col gap-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <Button variant="primary">Primary</Button>
+                <Button variant="secondary">Secondary</Button>
+                <Button variant="soft">Soft</Button>
+                <Button variant="outline">Outline</Button>
+                <Button variant="ghost">Ghost</Button>
+                <Button variant="danger">Danger</Button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <Button size="sm" loading={loadingBtn()} onClick={triggerLoading}>
+                  Test Loading
+                </Button>
+                <Spinner />
+                <Badge variant="neutral">Neutral</Badge>
+                <Badge variant="brand">Brand</Badge>
+                <Badge variant="mint">Mint</Badge>
+                <Badge variant="amber">Amber</Badge>
+                <Badge variant="coral">Coral</Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Overlays & Feedback</CardTitle>
+              <CardDescription>
+                Dialog, Drawer, Popover, Tooltip, Menus, and Toasts.
+              </CardDescription>
+            </CardHeader>
+            <CardContent class="flex flex-wrap items-center gap-2">
+              <Dialog>
+                <DialogTrigger as={Button} variant="secondary" size="sm">
+                  Open Dialog
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Kobalte Dialog</DialogTitle>
+                    <DialogDescription>
+                      Styled with semantic tokens and smooth pop-in/pop-out motion.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <p class="text-sm text-ink-muted">Press Escape or click the backdrop to close.</p>
+                  <DialogFooter>
+                    <DialogClose as={Button} variant="secondary" size="sm">
+                      Cancel
+                    </DialogClose>
+                    <DialogClose as={Button} size="sm">
+                      Confirm
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <Drawer>
+                <DrawerTrigger as={Button} variant="secondary" size="sm">
+                  <PanelRight class="size-4" />
+                  Open Drawer
+                </DrawerTrigger>
+                <DrawerContent side="right">
+                  <DrawerHeader>
+                    <DrawerTitle>Slide-over Drawer</DrawerTitle>
+                    <DrawerDescription>Built on Kobalte Dialog with side motion.</DrawerDescription>
+                  </DrawerHeader>
+                  <p class="text-sm text-ink-muted">Supports right and bottom sides.</p>
+                  <DrawerFooter>
+                    <DrawerClose as={Button} variant="secondary" size="sm">
+                      Close
+                    </DrawerClose>
+                  </DrawerFooter>
+                </DrawerContent>
+              </Drawer>
+
+              <Popover>
+                <PopoverTrigger as={Button} variant="outline" size="sm">
+                  <SlidersHorizontal class="size-4" />
+                  Popover
+                </PopoverTrigger>
+                <PopoverContent>
+                  <PopoverTitle>Quick Filters</PopoverTitle>
+                  <PopoverDescription class="mt-1">
+                    Anchored floating panel using --kb-popover transform-origin.
+                  </PopoverDescription>
+                </PopoverContent>
+              </Popover>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger as={Button} variant="outline" size="sm">
+                  <Menu class="size-4" />
+                  Menu
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuGroupLabel>Actions</DropdownMenuGroupLabel>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      showToast({
+                        title: 'Action triggered',
+                        description: 'Dropdown menu item clicked.',
+                        variant: 'success',
+                      })
+                    }
+                  >
+                    Trigger Toast
+                  </DropdownMenuItem>
+                  <DropdownMenuCheckboxItem checked={showHidden()} onChange={setShowHidden}>
+                    Show hidden items
+                  </DropdownMenuCheckboxItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="danger">Delete item</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <SimpleTooltip content="Tooltip anchored with Kobalte">
+                <Button variant="ghost" size="sm">
+                  Hover Tooltip
+                </Button>
+              </SimpleTooltip>
+
+              <Button
+                variant="soft"
+                size="sm"
+                onClick={() =>
+                  showToast({
+                    title: 'Saved changes',
+                    description: 'Tokens and Kobalte motion are working.',
+                    variant: 'info',
+                  })
+                }
+              >
+                <Bell class="size-4" />
+                Toast
+              </Button>
+            </CardContent>
+            <CardFooter>
+              <ContextMenu>
+                <ContextMenuTrigger class="w-full rounded-xl border border-dashed border-border-strong bg-surface-subtle/60 px-4 py-3 text-center text-xs text-ink-muted select-none">
+                  Right-click here to test ContextMenu
+                </ContextMenuTrigger>
+                <ContextMenuContent>
+                  <ContextMenuGroupLabel>Context</ContextMenuGroupLabel>
+                  <ContextMenuItem
+                    onSelect={() => showToast({ title: 'Copied', variant: 'success' })}
+                  >
+                    Copy
+                    <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+                  </ContextMenuItem>
+                  <ContextMenuSeparator />
+                  <ContextMenuItem variant="danger">Remove</ContextMenuItem>
+                </ContextMenuContent>
+              </ContextMenu>
+            </CardFooter>
+          </Card>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Forms & Selection</CardTitle>
+            <CardDescription>
+              Field, Input, Textarea, NumberInput, Select, Combobox, Checkbox, Switch.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="grid gap-5 md:grid-cols-2">
+            <div class="flex flex-col gap-4">
+              <Field label="Project Name" for="project-name" description="Used as your app slug.">
+                <Input id="project-name" placeholder="my-solid-app" />
+              </Field>
+              <Field label="Rate Limit" for="rate-limit" description="Draft-buffered NumberInput.">
+                <NumberInput
+                  id="rate-limit"
+                  value={limit()}
+                  onValueChange={setLimit}
+                  suffix="KB/s"
+                />
+              </Field>
+              <Field label="Notes" for="notes">
+                <Textarea id="notes" rows={3} placeholder="Write notes here..." />
+              </Field>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              <Field label="Select">
+                <Select
+                  options={FRAMEWORKS}
+                  value={selected()}
+                  onChange={setSelected}
+                  placeholder="Pick a stack"
+                  itemComponent={(props) => (
+                    <SelectItem item={props.item}>{props.item.rawValue}</SelectItem>
+                  )}
+                >
+                  <SelectTrigger>
+                    <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent />
+                </Select>
+              </Field>
+
+              <Field label="Combobox">
+                <Combobox
+                  options={FRAMEWORKS}
+                  value={comboValue()}
+                  onChange={setComboValue}
+                  placeholder="Search stack..."
+                  itemComponent={(props) => (
+                    <ComboboxItem item={props.item}>{props.item.rawValue}</ComboboxItem>
+                  )}
+                >
+                  <ComboboxControl>
+                    <ComboboxInput />
+                  </ComboboxControl>
+                  <ComboboxContent />
+                </Combobox>
+              </Field>
+
+              <Separator />
+
+              <div class="flex flex-wrap items-center gap-6">
+                <Checkbox checked={checked()} onChange={setChecked} label="Enable notifications" />
+                <Switch checked={enabled()} onChange={setEnabled} label="Auto sync" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div class="grid gap-6 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Tabs, Progress & Collapsible</CardTitle>
+            </CardHeader>
+            <CardContent class="flex flex-col gap-4">
+              <Tabs defaultValue="overview">
+                <TabsList>
+                  <TabsTrigger value="overview">Overview</TabsTrigger>
+                  <TabsTrigger value="tokens">Tokens</TabsTrigger>
+                </TabsList>
+                <TabsContent value="overview" class="text-sm text-ink-muted">
+                  Tabs built on Kobalte with keyboard navigation and focus rings.
+                </TabsContent>
+                <TabsContent value="tokens" class="text-sm text-ink-muted">
+                  Semantic tokens switch cleanly under [data-theme=&apos;dark&apos;].
+                </TabsContent>
+              </Tabs>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between text-xs text-ink-muted">
+                  <span>Transfer Progress</span>
+                  <span class="tabular-nums">{progress()}%</span>
+                </div>
+                <Progress value={progress()} tone="brand" />
+                <div class="flex gap-2">
+                  <Button
+                    size="xs"
+                    variant="secondary"
+                    onClick={() => setProgress((p) => Math.max(0, p - 15))}
+                  >
+                    -15%
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant="secondary"
+                    onClick={() => setProgress((p) => Math.min(100, p + 15))}
+                  >
+                    +15%
+                  </Button>
+                </div>
+              </div>
+
+              <Collapsible>
+                <CollapsibleTrigger class="flex w-full items-center justify-between rounded-lg border border-border px-3 py-2 text-sm font-medium text-ink hover:bg-surface-hover">
+                  <span>Collapsible details</span>
+                  <ChevronDown class="size-4 text-ink-subtle" />
+                </CollapsibleTrigger>
+                <CollapsibleContent class="pt-2 text-sm text-ink-muted">
+                  Expandable section powered by @kobalte/core/collapsible.
+                </CollapsibleContent>
+              </Collapsible>
+            </CardContent>
+          </Card>
+
+          <EmptyState
+            icon={<Inbox />}
+            title="No items yet"
+            description="Drop this EmptyState block into tables, lists, or filtered views."
+            action={
+              <Button
+                size="sm"
+                onClick={() => showToast({ title: 'Created sample item', variant: 'success' })}
+              >
+                Create First Item
+              </Button>
+            }
+          />
+        </div>
+      </main>
+    </div>
+  )
+}

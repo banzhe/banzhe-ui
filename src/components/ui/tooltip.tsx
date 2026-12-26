@@ -1,0 +1,104 @@
+import type { PolymorphicProps } from '@kobalte/core/polymorphic'
+import * as TooltipPrimitive from '@kobalte/core/tooltip'
+import { type JSX, type ValidComponent } from '@solidjs/web'
+import { omit, Show } from 'solid-js'
+import { cn } from '@/lib/cn'
+
+export const Tooltip = TooltipPrimitive.Root
+export const TooltipTrigger = TooltipPrimitive.Trigger
+
+type TooltipContentProps<T extends ValidComponent = 'div'> =
+  TooltipPrimitive.TooltipContentProps<T> & { class?: string; children?: JSX.Element }
+
+export function TooltipContent<T extends ValidComponent = 'div'>(
+  props: PolymorphicProps<T, TooltipContentProps<T>>,
+) {
+  const rest = omit(props as TooltipContentProps, 'class')
+  return (
+    <TooltipPrimitive.Portal>
+      <TooltipPrimitive.Content
+        {...rest}
+        class={cn(
+          // Above the dialog and drawer layers (both `z-50`): a hint opened inside an overlay must
+          // never end up behind it. `anywhere` wraps tracker URLs and spaceless torrent names
+          // inside `max-w-xs` instead of stretching the bubble.
+          'ui-tooltip z-[60] max-w-xs rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-canvas shadow-popover [overflow-wrap:anywhere]',
+          props.class,
+        )}
+      />
+    </TooltipPrimitive.Portal>
+  )
+}
+
+type SimpleTooltipProps = {
+  /** Hint to show on hover or focus. Nothing renders when it is empty. */
+  content: JSX.Element | string | null | undefined
+  /** Element the hint attaches to; keeps the trigger's own DOM node so layout is untouched. */
+  as?: keyof JSX.IntrinsicElements
+  class?: string
+  contentClass?: string
+  placement?: TooltipPrimitive.TooltipRootOptions['placement']
+  openDelay?: number
+  closeDelay?: number
+  gutter?: number
+  /**
+   * Only open the hint when the trigger is actually clipped. Measured on every open attempt (so a
+   * resized window is re-judged), never once at mount.
+   */
+  onlyWhenTruncated?: boolean
+  children?: JSX.Element
+}
+
+function hasContent(content: JSX.Element | string | null | undefined): boolean {
+  return content !== undefined && content !== null && content !== ''
+}
+
+/** Whether `el` is clipped horizontally, either itself or through one of its `truncate` children. */
+function isClipped(el: HTMLElement): boolean {
+  if (el.scrollWidth > el.clientWidth + 1) return true
+  // A chip truncates its inner name span, so the trigger's own box never overflows.
+  return [...el.querySelectorAll('*')].some((child) => child.scrollWidth > child.clientWidth + 1)
+}
+
+/**
+ * Replaces the native `title` attribute: same hover hint, rendered as the themed popover.
+ * Wraps `children` in a span by default, so pass `as` when the trigger is a `div`, `li`, …
+ *
+ * The trigger always keeps its place in the tree, even while `content` is empty: swapping it
+ * out would remount the element (and drop whatever state it holds) the first time a hint
+ * turns up, say the "Updated 12:00:01" summary after a refresh.
+ */
+export function SimpleTooltip(props: SimpleTooltipProps) {
+  let triggerEl: HTMLElement | undefined
+  const hasHint = () => hasContent(props.content)
+  // Kobalte reads `disabled` inside its own pointer/focus handlers; measure at that read so a
+  // resize since the last attempt is judged fresh instead of a stale signal from an earlier cycle.
+  const disabled = () => {
+    if (!hasHint()) return true
+    if (props.onlyWhenTruncated !== true) return false
+    return !triggerEl || !isClipped(triggerEl)
+  }
+  return (
+    <Tooltip
+      disabled={disabled()}
+      placement={props.placement ?? 'top'}
+      openDelay={props.openDelay ?? 150}
+      closeDelay={props.closeDelay ?? 0}
+      gutter={props.gutter ?? 4}
+    >
+      <TooltipTrigger
+        as={props.as ?? 'span'}
+        class={props.class}
+        ref={(el: HTMLElement) => {
+          triggerEl = el
+        }}
+        data-tooltip-trigger=""
+      >
+        {props.children}
+      </TooltipTrigger>
+      <Show when={hasHint()}>
+        <TooltipContent class={props.contentClass}>{props.content}</TooltipContent>
+      </Show>
+    </Tooltip>
+  )
+}

@@ -1,0 +1,77 @@
+/* Kobalte open/close motion, keyed on the data attributes Kobalte toggles. */
+@layer components {
+  .ui-overlay[data-expanded] {
+    animation: var(--animate-fade-in);
+  }
+  .ui-overlay[data-closed] {
+    animation: var(--animate-fade-out);
+  }
+
+  .ui-dialog[data-expanded],
+  .ui-popover[data-expanded],
+  .ui-menu[data-expanded],
+  .ui-listbox[data-expanded],
+  .ui-tooltip[data-expanded] {
+    animation: var(--animate-pop-in);
+  }
+  .ui-dialog[data-closed],
+  .ui-popover[data-closed],
+  .ui-menu[data-closed],
+  .ui-listbox[data-closed],
+  .ui-tooltip[data-closed] {
+    animation: var(--animate-pop-out);
+  }
+
+  .ui-popover,
+  .ui-menu,
+  .ui-listbox,
+  .ui-tooltip {
+    transform-origin: var(
+      --kb-popover-content-transform-origin,
+      var(--kb-menu-content-transform-origin)
+    );
+  }
+
+  .ui-drawer[data-side='right'][data-expanded] {
+    animation: var(--animate-slide-in-right);
+  }
+  .ui-drawer[data-side='right'][data-closed] {
+    animation: var(--animate-slide-out-right);
+  }
+  .ui-drawer[data-side='bottom'][data-expanded] {
+    animation: var(--animate-slide-in-bottom);
+  }
+  .ui-drawer[data-side='bottom'][data-closed] {
+    animation: var(--animate-slide-out-bottom);
+  }
+
+  .ui-toast[data-opened] {
+    animation: var(--animate-toast-in);
+  }
+  .ui-toast[data-closed] {
+    animation: var(--animate-toast-out);
+  }
+  .ui-toast[data-swipe='move'] {
+    transform: translateX(var(--kb-toast-swipe-move-x));
+  }
+  .ui-toast[data-swipe='cancel'] {
+    transform: translateX(0);
+    transition: transform 200ms ease-out;
+  }
+  .ui-toast[data-swipe='end'] {
+    animation: var(--animate-toast-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-overlay,
+    .ui-dialog,
+    .ui-popover,
+    .ui-menu,
+    .ui-listbox,
+    .ui-tooltip,
+    .ui-drawer,
+    .ui-toast {
+      animation-duration: 1ms !important;
+    }
+  }
+}

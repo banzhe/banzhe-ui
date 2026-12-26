@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>banzhe-ui — Solid 2 + Kobalte 2 + Tailwind v4</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: var(--color-canvas, #f5f8fc);
+      }
+      html[data-theme='dark'],
+      html[data-theme='dark'] body {
+        background: var(--color-canvas, #0b1220);
+      }
+    </style>
+    <script>
+      // Must match DEFAULT_STORAGE_KEY ('ui-theme') in src/lib/theme.ts.
+      try {
+        if (localStorage.getItem('ui-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/showcase/main.tsx"></script>
+  </body>
+</html>
