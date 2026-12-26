@@ -4,34 +4,15 @@
   "homepage": "https://github.com/banzhe/banzhe-ui",
   "items": [
     {
-      "name": "init",
-      "type": "registry:base",
-      "title": "banzhe-ui Base Setup",
-      "description": "Bootstrap components.json for Solid 2 + Tailwind v4 and install cn utility plus layered CSS files.",
+      "name": "core",
+      "type": "registry:item",
+      "title": "banzhe-ui Core Foundation",
+      "description": "Installs cn utility, design tokens (@theme + dark mode), Kobalte motion CSS, and optional base CSS.",
       "registryDependencies": [
         "banzhe/banzhe-ui/cn",
         "banzhe/banzhe-ui/theme-css",
         "banzhe/banzhe-ui/base-css"
-      ],
-      "config": {
-        "style": "default",
-        "rsc": false,
-        "tsx": true,
-        "tailwind": {
-          "config": "",
-          "css": "src/styles/app.css",
-          "baseColor": "slate",
-          "cssVariables": false
-        },
-        "iconLibrary": "lucide",
-        "aliases": {
-          "components": "@/components",
-          "utils": "@/lib/cn",
-          "ui": "@/components/ui",
-          "lib": "@/lib",
-          "hooks": "@/hooks"
-        }
-      }
+      ]
     },
     {
       "name": "theme-css",

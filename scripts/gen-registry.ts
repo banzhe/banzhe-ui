@@ -29,13 +29,12 @@ interface RegistryFile {
 
 interface RegistryItem {
   name: string
-  type: 'registry:base' | 'registry:ui' | 'registry:lib' | 'registry:item'
+  type: 'registry:ui' | 'registry:lib' | 'registry:item'
   title: string
   description: string
   dependencies?: string[]
   registryDependencies?: string[]
   files?: RegistryFile[]
-  config?: Record<string, unknown>
 }
 
 const DESCRIPTIONS: Record<string, { title: string; description: string }> = {
@@ -168,33 +167,14 @@ function toTitle(name: string): string {
 function buildItems(): RegistryItem[] {
   const items: RegistryItem[] = []
 
-  // 1. One-shot Solid 2 + Tailwind v4 bootstrap preset (registry:base)
+  // 1. One-command foundation bundle (cn + theme-css + base-css)
   items.push({
-    name: 'init',
-    type: 'registry:base',
-    title: 'banzhe-ui Base Setup',
+    name: 'core',
+    type: 'registry:item',
+    title: 'banzhe-ui Core Foundation',
     description:
-      'Bootstrap components.json for Solid 2 + Tailwind v4 and install cn utility plus layered CSS files.',
+      'Installs cn utility, design tokens (@theme + dark mode), Kobalte motion CSS, and optional base CSS.',
     registryDependencies: [registryRef('cn'), registryRef('theme-css'), registryRef('base-css')],
-    config: {
-      style: 'default',
-      rsc: false,
-      tsx: true,
-      tailwind: {
-        config: '',
-        css: 'src/styles/app.css',
-        baseColor: 'slate',
-        cssVariables: false,
-      },
-      iconLibrary: 'lucide',
-      aliases: {
-        components: '@/components',
-        utils: '@/lib/cn',
-        ui: '@/components/ui',
-        lib: '@/lib',
-        hooks: '@/hooks',
-      },
-    },
   })
 
   // 2. Layered CSS files (copied verbatim via registry:file)

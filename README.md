@@ -12,15 +12,9 @@ Consumer projects must use:
 
 ## Quick Start
 
-### 1. Configure `components.json`
+### 1. Create `components.json`
 
-Option A — bootstrap with the `init` preset:
-
-```bash
-npx shadcn@latest init banzhe/banzhe-ui/init
-```
-
-Option B — create a minimal `components.json` manually (adjust `aliases` to match your project, e.g. `~/` or `@/`):
+Create a minimal `components.json` in your Solid 2 project root (official `shadcn init` framework auto-detection does not recognize Solid / Vite+, so creating `components.json` directly is the cleanest path; adjust `aliases` to match your project, e.g. `~/` or `@/`):
 
 ```json
 {
@@ -45,10 +39,16 @@ Option B — create a minimal `components.json` manually (adjust `aliases` to ma
 }
 ```
 
-Then install the base CSS and `cn` helper:
+Then install the foundation bundle (`cn.ts` + `tokens.css` + `kobalte.css` + `base.css`) in one command:
 
 ```bash
-npx shadcn@latest add banzhe/banzhe-ui/cn banzhe/banzhe-ui/theme-css banzhe/banzhe-ui/base-css
+npx shadcn@latest add banzhe/banzhe-ui/core
+```
+
+Or install only the minimal theme CSS without global `@layer base` defaults:
+
+```bash
+npx shadcn@latest add banzhe/banzhe-ui/cn banzhe/banzhe-ui/theme-css
 ```
 
 > **Private repository note**: While this repo is private, ensure `gh auth login` is active or pass `GH_TOKEN=$(gh auth token)` before running `npx shadcn@latest ...`.
@@ -81,7 +81,7 @@ npx shadcn@latest add banzhe/banzhe-ui/dialog --diff
 
 ## Available Registry Items
 
-- **Bootstrap & Theme**: `init`, `theme-css` (`tokens.css` + `kobalte.css`), `base-css` (`base.css`), `cn`, `theme`, `styles`
+- **Bootstrap & Theme**: `core` (`cn` + `theme-css` + `base-css`), `theme-css` (`tokens.css` + `kobalte.css`), `base-css` (`base.css`), `cn`, `theme`, `styles`
 - **Kobalte Primitives (15)**: `checkbox`, `collapsible`, `combobox`, `context-menu`, `dialog`, `drawer`, `dropdown-menu`, `popover`, `progress`, `select`, `separator`, `switch`, `tabs`, `toast`, `tooltip`
 - **Styled & Form Primitives (9)**: `badge`, `button`, `card`, `empty-state`, `field`, `input`, `number-input`, `spinner`, `textarea`
 
