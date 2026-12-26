@@ -9,7 +9,17 @@ const HOMEPAGE = `https://github.com/${REPO}`
 const refArgIndex = process.argv.indexOf('--ref')
 const REF = refArgIndex !== -1 ? (process.argv[refArgIndex + 1]?.trim() ?? '') : ''
 
+const baseUrlArgIndex = process.argv.indexOf('--base-url')
+const BASE_URL =
+  baseUrlArgIndex !== -1
+    ? (process.argv[baseUrlArgIndex + 1]?.trim().replace(/\/+$/, '') ?? '')
+    : ''
+
+const outArgIndex = process.argv.indexOf('--out')
+const OUT_FILE = outArgIndex !== -1 ? (process.argv[outArgIndex + 1]?.trim() ?? '') : ''
+
 function registryRef(name: string): string {
+  if (BASE_URL) return `${BASE_URL}/${name}.json`
   return REF ? `${REPO}/${name}#${REF}` : `${REPO}/${name}`
 }
 
@@ -263,8 +273,8 @@ const registry = {
   items: buildItems(),
 }
 
-const outPath = join(ROOT_DIR, 'registry.json')
+const outPath = OUT_FILE ? resolve(ROOT_DIR, OUT_FILE) : join(ROOT_DIR, 'registry.json')
 writeFileSync(outPath, `${JSON.stringify(registry, null, 2)}\n`, 'utf8')
 console.log(
-  `Generated registry.json with ${registry.items.length} items${REF ? ` (ref: #${REF})` : ''}.`,
+  `Generated ${OUT_FILE || 'registry.json'} with ${registry.items.length} items${BASE_URL ? ` (base-url: ${BASE_URL})` : REF ? ` (ref: #${REF})` : ''}.`,
 )

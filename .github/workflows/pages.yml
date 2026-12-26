@@ -43,7 +43,12 @@ jobs:
         run: pnpm build
 
       - name: Build static shadcn registry
-        run: pnpm dlx shadcn@latest build -o dist/r
+        env:
+          REGISTRY_BASE_URL: ${{ steps.pages.outputs.base_url }}/r
+        run: |
+          node scripts/gen-registry.ts --base-url "$REGISTRY_BASE_URL" --out registry.pages.json
+          pnpm dlx shadcn@latest build registry.pages.json -o dist/r
+          rm -f registry.pages.json
 
       - uses: actions/upload-pages-artifact@v5
         with:
