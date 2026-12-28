@@ -1,12 +1,35 @@
 import { type JSX } from '@solidjs/web'
 import { createEffect, createSignal, omit, Show } from 'solid-js'
 import { cn } from '@/lib/cn'
-import { inputBaseClass } from '@/components/ui/input'
+import { inputClassesBySize } from '@/components/ui/input'
+import { type ControlSize, useControlSize } from '@/components/ui/styles'
+
+const INPUT_CLASSES_BY_SIZE: Record<ControlSize, string> = {
+  xs: `${inputClassesBySize.xs} tabular-nums`,
+  sm: `${inputClassesBySize.sm} tabular-nums`,
+  md: `${inputClassesBySize.md} tabular-nums`,
+  lg: `${inputClassesBySize.lg} tabular-nums`,
+}
+
+const INPUT_WITH_SUFFIX_CLASSES_BY_SIZE: Record<ControlSize, string> = {
+  xs: cn(INPUT_CLASSES_BY_SIZE.xs, 'pr-12'),
+  sm: cn(INPUT_CLASSES_BY_SIZE.sm, 'pr-13'),
+  md: cn(INPUT_CLASSES_BY_SIZE.md, 'pr-14'),
+  lg: cn(INPUT_CLASSES_BY_SIZE.lg, 'pr-16'),
+}
+
+const SUFFIX_TEXT_CLASSES: Record<ControlSize, string> = {
+  xs: 'right-2 text-[11px]',
+  sm: 'right-2.5 text-xs',
+  md: 'right-3 text-xs',
+  lg: 'right-3.5 text-sm',
+}
 
 export interface NumberInputProps extends Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,
-  'type' | 'value' | 'onInput' | 'onChange'
+  'type' | 'value' | 'onInput' | 'onChange' | 'size'
 > {
+  size?: ControlSize
   value?: number
   /** Called with the parsed number, or `undefined` while the field is empty or not a number. */
   onValueChange?: (value: number | undefined) => void
@@ -24,7 +47,17 @@ function parseDraftNumber(raw: string): number | undefined {
 }
 
 export function NumberInput(props: NumberInputProps) {
-  const rest = omit(props, 'class', 'inputClass', 'value', 'onValueChange', 'onBlur', 'suffix')
+  const size = useControlSize(() => props.size)
+  const rest = omit(
+    props,
+    'class',
+    'inputClass',
+    'size',
+    'value',
+    'onValueChange',
+    'onBlur',
+    'suffix',
+  )
   // `undefined` follows the external value; a typed string is the local draft, kept while it
   // still parses to the same external value (so intermediate "1." or "-" survive).
   const [typed, setTyped] = createSignal<string | undefined>(undefined)
@@ -65,15 +98,17 @@ export function NumberInput(props: NumberInputProps) {
           props.onValueChange?.(parseDraftNumber(raw))
         }}
         onBlur={handleBlur}
-        class={cn(
-          inputBaseClass,
-          'h-9 tabular-nums',
-          props.suffix ? 'pr-14' : undefined,
-          props.inputClass,
-        )}
+        class={(() => {
+          const base = props.suffix
+            ? INPUT_WITH_SUFFIX_CLASSES_BY_SIZE[size()]
+            : INPUT_CLASSES_BY_SIZE[size()]
+          return props.inputClass ? cn(base, props.inputClass) : base
+        })()}
       />
       <Show when={props.suffix}>
-        <span class="pointer-events-none absolute inset-y-0 right-3 flex select-none items-center text-xs text-ink-subtle">
+        <span
+          class={`pointer-events-none absolute inset-y-0 flex select-none items-center text-ink-subtle ${SUFFIX_TEXT_CLASSES[size()]}`}
+        >
           {props.suffix}
         </span>
       </Show>

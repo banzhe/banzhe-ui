@@ -1,6 +1,7 @@
 import { type JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 import { cn } from '@/lib/cn'
+import { type ControlSize, controlSizeClasses, useControlSize } from '@/components/ui/styles'
 
 /** Shared field chrome for text-like controls (input, textarea, number input, combobox input). */
 export const inputBaseClass = cn(
@@ -11,11 +12,25 @@ export const inputBaseClass = cn(
   'aria-invalid:border-coral aria-invalid:focus-visible:shadow-[0_0_0_3px_rgb(244_63_94/0.2)]',
 )
 
-export type InputProps = JSX.InputHTMLAttributes<HTMLInputElement>
+export const inputClassesBySize: Record<ControlSize, string> = {
+  xs: cn(inputBaseClass, controlSizeClasses.xs),
+  sm: cn(inputBaseClass, controlSizeClasses.sm),
+  md: cn(inputBaseClass, controlSizeClasses.md),
+  lg: cn(inputBaseClass, controlSizeClasses.lg),
+}
+
+export interface InputProps extends Omit<JSX.InputHTMLAttributes<HTMLInputElement>, 'size'> {
+  size?: ControlSize
+}
 
 export function Input(props: InputProps) {
-  const rest = omit(props, 'class', 'type')
+  const size = useControlSize(() => props.size)
+  const rest = omit(props, 'class', 'type', 'size')
   return (
-    <input {...rest} type={props.type ?? 'text'} class={cn(inputBaseClass, 'h-9', props.class)} />
+    <input
+      {...rest}
+      type={props.type ?? 'text'}
+      class={props.class ? cn(inputClassesBySize[size()], props.class) : inputClassesBySize[size()]}
+    />
   )
 }

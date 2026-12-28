@@ -57,8 +57,9 @@ const DESCRIPTIONS: Record<string, { title: string; description: string }> = {
     description: 'Lightweight data-theme light/dark toggle and localStorage persistence helper.',
   },
   styles: {
-    title: 'Shared UI Surface Styles',
-    description: 'Shared floating surface, option row, label, and separator utility classes.',
+    title: 'Shared UI Surface & Size Styles',
+    description:
+      'Control size scale, ControlSizeContext, floating surface, option row, label, and separator classes.',
   },
   badge: { title: 'Badge', description: 'Status and metadata badge with semantic variants.' },
   button: {

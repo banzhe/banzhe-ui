@@ -107,7 +107,8 @@
       ],
       "registryDependencies": [
         "banzhe/banzhe-ui/cn",
-        "banzhe/banzhe-ui/spinner"
+        "banzhe/banzhe-ui/spinner",
+        "banzhe/banzhe-ui/styles"
       ]
     },
     {
@@ -141,7 +142,8 @@
         "@lucide/solid@^1.96.0"
       ],
       "registryDependencies": [
-        "banzhe/banzhe-ui/cn"
+        "banzhe/banzhe-ui/cn",
+        "banzhe/banzhe-ui/styles"
       ]
     },
     {
@@ -289,7 +291,8 @@
         }
       ],
       "registryDependencies": [
-        "banzhe/banzhe-ui/cn"
+        "banzhe/banzhe-ui/cn",
+        "banzhe/banzhe-ui/styles"
       ]
     },
     {
@@ -304,7 +307,8 @@
         }
       ],
       "registryDependencies": [
-        "banzhe/banzhe-ui/cn"
+        "banzhe/banzhe-ui/cn",
+        "banzhe/banzhe-ui/styles"
       ]
     },
     {
@@ -320,7 +324,8 @@
       ],
       "registryDependencies": [
         "banzhe/banzhe-ui/cn",
-        "banzhe/banzhe-ui/input"
+        "banzhe/banzhe-ui/input",
+        "banzhe/banzhe-ui/styles"
       ]
     },
     {
@@ -357,7 +362,8 @@
         "@kobalte/core@^2.1.2"
       ],
       "registryDependencies": [
-        "banzhe/banzhe-ui/cn"
+        "banzhe/banzhe-ui/cn",
+        "banzhe/banzhe-ui/styles"
       ]
     },
     {
@@ -417,8 +423,8 @@
     {
       "name": "styles",
       "type": "registry:ui",
-      "title": "Shared UI Surface Styles",
-      "description": "Shared floating surface, option row, label, and separator utility classes.",
+      "title": "Shared UI Surface & Size Styles",
+      "description": "Control size scale, ControlSizeContext, floating surface, option row, label, and separator classes.",
       "files": [
         {
           "path": "src/components/ui/styles.ts",
@@ -444,7 +450,8 @@
         "@kobalte/core@^2.1.2"
       ],
       "registryDependencies": [
-        "banzhe/banzhe-ui/cn"
+        "banzhe/banzhe-ui/cn",
+        "banzhe/banzhe-ui/styles"
       ]
     },
     {
@@ -462,7 +469,8 @@
         "@kobalte/core@^2.1.2"
       ],
       "registryDependencies": [
-        "banzhe/banzhe-ui/cn"
+        "banzhe/banzhe-ui/cn",
+        "banzhe/banzhe-ui/styles"
       ]
     },
     {
@@ -478,7 +486,8 @@
       ],
       "registryDependencies": [
         "banzhe/banzhe-ui/cn",
-        "banzhe/banzhe-ui/input"
+        "banzhe/banzhe-ui/input",
+        "banzhe/banzhe-ui/styles"
       ]
     },
     {

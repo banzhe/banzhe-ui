@@ -9,8 +9,10 @@ const SIZE_CLASSES = {
   lg: 'size-8',
 } as const
 
+export type SpinnerSize = keyof typeof SIZE_CLASSES
+
 export interface SpinnerProps extends JSX.SvgSVGAttributes<SVGSVGElement> {
-  size?: keyof typeof SIZE_CLASSES
+  size?: SpinnerSize
   /** Accessible label; omit when the spinner is decorative (e.g. inside a busy button). */
   label?: string
 }
