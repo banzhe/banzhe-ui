@@ -4,8 +4,40 @@ import { Check, ChevronDown } from '@lucide/solid'
 import { type JSX, type ValidComponent } from '@solidjs/web'
 import { omit } from 'solid-js'
 import { cn } from '@/lib/cn'
-import { inputBaseClass } from '@/components/ui/input'
-import { floatingSurfaceClass, optionRowClass } from '@/components/ui/styles'
+import { inputClassesBySize } from '@/components/ui/input'
+import {
+  type ControlSize,
+  ControlSizeContext,
+  floatingSurfaceClass,
+  optionItemClassesBySize,
+  optionItemIndicatorClasses,
+  useControlSize,
+  useInheritedControlSize,
+} from '@/components/ui/styles'
+
+const TRIGGER_BASE_CLASS =
+  'flex cursor-pointer select-none items-center justify-between text-left data-[placeholder-shown]:text-ink-subtle'
+
+const TRIGGER_CLASSES_BY_SIZE: Record<ControlSize, string> = {
+  xs: `${inputClassesBySize.xs} gap-1.5 ${TRIGGER_BASE_CLASS}`,
+  sm: `${inputClassesBySize.sm} gap-1.5 ${TRIGGER_BASE_CLASS}`,
+  md: `${inputClassesBySize.md} gap-2 ${TRIGGER_BASE_CLASS}`,
+  lg: `${inputClassesBySize.lg} gap-2 ${TRIGGER_BASE_CLASS}`,
+}
+
+const TRIGGER_ICON_CLASSES: Record<ControlSize, string> = {
+  xs: '[&_svg]:size-3.5',
+  sm: '[&_svg]:size-4',
+  md: '[&_svg]:size-4',
+  lg: '[&_svg]:size-5',
+}
+
+const LABEL_SIZE_CLASSES: Record<ControlSize, string> = {
+  xs: 'text-xs',
+  sm: 'text-xs',
+  md: 'text-sm',
+  lg: 'text-base',
+}
 
 export const Select = SelectPrimitive.Root
 export const SelectValue = SelectPrimitive.Value
@@ -30,23 +62,30 @@ export function SelectSection<T extends ValidComponent = 'li'>(
 }
 
 type SelectTriggerProps<T extends ValidComponent = 'button'> =
-  SelectPrimitive.SelectTriggerProps<T> & { class?: string; children?: JSX.Element }
+  SelectPrimitive.SelectTriggerProps<T> & {
+    class?: string
+    children?: JSX.Element
+    size?: ControlSize
+  }
 
 export function SelectTrigger<T extends ValidComponent = 'button'>(
   props: PolymorphicProps<T, SelectTriggerProps<T>>,
 ) {
-  const rest = omit(props as SelectTriggerProps, 'class', 'children')
+  const size = useControlSize(() => (props as SelectTriggerProps).size)
+  const rest = omit(props as SelectTriggerProps, 'class', 'children', 'size')
   return (
     <SelectPrimitive.Trigger
       {...rest}
-      class={cn(
-        inputBaseClass,
-        'flex h-9 cursor-pointer select-none items-center justify-between gap-2 text-left data-[placeholder-shown]:text-ink-subtle',
-        props.class,
-      )}
+      class={
+        props.class
+          ? cn(TRIGGER_CLASSES_BY_SIZE[size()], props.class)
+          : TRIGGER_CLASSES_BY_SIZE[size()]
+      }
     >
       <span class="min-w-0 flex-1 truncate">{props.children}</span>
-      <SelectPrimitive.Icon class="flex text-ink-subtle transition-transform data-[expanded]:rotate-180 [&_svg]:size-4">
+      <SelectPrimitive.Icon
+        class={`flex text-ink-subtle transition-transform data-[expanded]:rotate-180 ${TRIGGER_ICON_CLASSES[size()]}`}
+      >
         <ChevronDown />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
@@ -57,29 +96,33 @@ type SelectContentProps<T extends ValidComponent = 'div'> =
   SelectPrimitive.SelectContentProps<T> & {
     class?: string
     children?: JSX.Element
+    size?: ControlSize
   }
 
 export function SelectContent<T extends ValidComponent = 'div'>(
   props: PolymorphicProps<T, SelectContentProps<T>>,
 ) {
-  const rest = omit(props as SelectContentProps, 'class', 'children')
+  const inheritedSize = useInheritedControlSize(() => (props as SelectContentProps).size)
+  const rest = omit(props as SelectContentProps, 'class', 'children', 'size')
   return (
     <SelectPrimitive.Portal>
-      <SelectPrimitive.Content
-        {...rest}
-        class={cn(
-          'ui-listbox',
-          floatingSurfaceClass,
-          // Select defaults to `sameWidth`; pin every edge so the popup can never
-          // measure wider or narrower than its trigger in Chromium.
-          'w-[var(--kb-popper-anchor-width)] min-w-[var(--kb-popper-anchor-width)] max-w-[var(--kb-popper-anchor-width)]',
-          props.class,
-        )}
-      >
-        {props.children ?? (
-          <SelectPrimitive.Listbox class="max-h-72 overflow-y-auto outline-none" />
-        )}
-      </SelectPrimitive.Content>
+      <ControlSizeContext value={inheritedSize}>
+        <SelectPrimitive.Content
+          {...rest}
+          class={cn(
+            'ui-listbox',
+            floatingSurfaceClass,
+            // Select defaults to `sameWidth`; pin every edge so the popup can never
+            // measure wider or narrower than its trigger in Chromium.
+            'w-[var(--kb-popper-anchor-width)] min-w-[var(--kb-popper-anchor-width)] max-w-[var(--kb-popper-anchor-width)]',
+            props.class,
+          )}
+        >
+          {props.children ?? (
+            <SelectPrimitive.Listbox class="max-h-72 overflow-y-auto outline-none" />
+          )}
+        </SelectPrimitive.Content>
+      </ControlSizeContext>
     </SelectPrimitive.Portal>
   )
 }
@@ -87,18 +130,29 @@ export function SelectContent<T extends ValidComponent = 'div'>(
 type SelectItemProps<T extends ValidComponent = 'li'> = SelectPrimitive.SelectItemProps<T> & {
   class?: string
   children?: JSX.Element
+  size?: ControlSize
 }
 
 export function SelectItem<T extends ValidComponent = 'li'>(
   props: PolymorphicProps<T, SelectItemProps<T>>,
 ) {
-  const rest = omit(props as SelectItemProps, 'class', 'children')
+  const size = useControlSize(() => (props as SelectItemProps).size)
+  const rest = omit(props as SelectItemProps, 'class', 'children', 'size')
   return (
-    <SelectPrimitive.Item {...rest} class={cn(optionRowClass, 'pr-8', props.class)}>
+    <SelectPrimitive.Item
+      {...rest}
+      class={
+        props.class
+          ? cn(optionItemClassesBySize[size()], props.class)
+          : optionItemClassesBySize[size()]
+      }
+    >
       <SelectPrimitive.ItemLabel class="min-w-0 flex-1 truncate">
         {props.children}
       </SelectPrimitive.ItemLabel>
-      <SelectPrimitive.ItemIndicator class="absolute right-2.5 flex text-brand">
+      <SelectPrimitive.ItemIndicator
+        class={`absolute flex text-brand ${optionItemIndicatorClasses[size()]}`}
+      >
         <Check />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
@@ -107,11 +161,18 @@ export function SelectItem<T extends ValidComponent = 'li'>(
 
 type SelectLabelProps<T extends ValidComponent = 'span'> = SelectPrimitive.SelectLabelProps<T> & {
   class?: string
+  size?: ControlSize
 }
 
 export function SelectLabel<T extends ValidComponent = 'span'>(
   props: PolymorphicProps<T, SelectLabelProps<T>>,
 ) {
-  const rest = omit(props as SelectLabelProps, 'class')
-  return <SelectPrimitive.Label {...rest} class={cn('text-sm font-medium text-ink', props.class)} />
+  const size = useControlSize(() => (props as SelectLabelProps).size)
+  const rest = omit(props as SelectLabelProps, 'class', 'size')
+  return (
+    <SelectPrimitive.Label
+      {...rest}
+      class={cn('font-medium text-ink', LABEL_SIZE_CLASSES[size()], props.class)}
+    />
+  )
 }

@@ -32,6 +32,7 @@ import {
 import {
   ContextMenu,
   ContextMenuContent,
+  ContextMenuGroup,
   ContextMenuGroupLabel,
   ContextMenuItem,
   ContextMenuSeparator,
@@ -62,6 +63,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuGroupLabel,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -88,6 +90,7 @@ import {
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Spinner } from '@/components/ui/spinner'
+import { type ControlSize } from '@/components/ui/styles'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
@@ -96,9 +99,11 @@ import { SimpleTooltip } from '@/components/ui/tooltip'
 import { getActiveTheme, type Theme, toggleTheme } from '@/lib/theme'
 
 const FRAMEWORKS = ['Solid 2', 'Kobalte 2', 'Tailwind v4', 'Vite+']
+const CONTROL_SIZES: ControlSize[] = ['xs', 'sm', 'md', 'lg']
 
 export function App() {
   const [theme, setTheme] = createSignal<Theme>(getActiveTheme())
+  const [controlSize, setControlSize] = createSignal<ControlSize>('md')
   const [checked, setChecked] = createSignal(true)
   const [enabled, setEnabled] = createSignal(true)
   const [limit, setLimit] = createSignal<number | undefined>(512)
@@ -169,13 +174,42 @@ export function App() {
                 <Button variant="danger">Danger</Button>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <Button size="xs" variant="secondary">
+                  XS
+                </Button>
                 <Button size="sm" loading={loadingBtn()} onClick={triggerLoading}>
                   Test Loading
                 </Button>
+                <Button size="md" variant="secondary">
+                  MD
+                </Button>
+                <Button size="lg" variant="secondary">
+                  LG
+                </Button>
+                <Button size="icon-xs" variant="outline" aria-label="Icon xs">
+                  <Sparkles />
+                </Button>
+                <Button size="icon-sm" variant="outline" aria-label="Icon sm">
+                  <Sparkles />
+                </Button>
+                <Button size="icon" variant="outline" aria-label="Icon md">
+                  <Sparkles />
+                </Button>
+                <Button size="icon-lg" variant="outline" aria-label="Icon lg">
+                  <Sparkles />
+                </Button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
                 <Spinner />
-                <Badge variant="neutral">Neutral</Badge>
-                <Badge variant="brand">Brand</Badge>
-                <Badge variant="mint">Mint</Badge>
+                <Badge size="sm" variant="neutral">
+                  SM
+                </Badge>
+                <Badge size="md" variant="brand">
+                  MD Brand
+                </Badge>
+                <Badge size="lg" variant="mint">
+                  LG Mint
+                </Badge>
                 <Badge variant="amber">Amber</Badge>
                 <Badge variant="coral">Coral</Badge>
               </div>
@@ -250,22 +284,24 @@ export function App() {
                   <Menu class="size-4" />
                   Menu
                 </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuGroupLabel>Actions</DropdownMenuGroupLabel>
-                  <DropdownMenuItem
-                    onSelect={() =>
-                      showToast({
-                        title: 'Action triggered',
-                        description: 'Dropdown menu item clicked.',
-                        variant: 'success',
-                      })
-                    }
-                  >
-                    Trigger Toast
-                  </DropdownMenuItem>
-                  <DropdownMenuCheckboxItem checked={showHidden()} onChange={setShowHidden}>
-                    Show hidden items
-                  </DropdownMenuCheckboxItem>
+                <DropdownMenuContent size={controlSize()}>
+                  <DropdownMenuGroup>
+                    <DropdownMenuGroupLabel>Actions</DropdownMenuGroupLabel>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        showToast({
+                          title: 'Action triggered',
+                          description: 'Dropdown menu item clicked.',
+                          variant: 'success',
+                        })
+                      }
+                    >
+                      Trigger Toast
+                    </DropdownMenuItem>
+                    <DropdownMenuCheckboxItem checked={showHidden()} onChange={setShowHidden}>
+                      Show hidden items
+                    </DropdownMenuCheckboxItem>
+                  </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="danger">Delete item</DropdownMenuItem>
                 </DropdownMenuContent>
@@ -297,14 +333,16 @@ export function App() {
                 <ContextMenuTrigger class="w-full rounded-xl border border-dashed border-border-strong bg-surface-subtle/60 px-4 py-3 text-center text-xs text-ink-muted select-none">
                   Right-click here to test ContextMenu
                 </ContextMenuTrigger>
-                <ContextMenuContent>
-                  <ContextMenuGroupLabel>Context</ContextMenuGroupLabel>
-                  <ContextMenuItem
-                    onSelect={() => showToast({ title: 'Copied', variant: 'success' })}
-                  >
-                    Copy
-                    <ContextMenuShortcut>⌘C</ContextMenuShortcut>
-                  </ContextMenuItem>
+                <ContextMenuContent size={controlSize()}>
+                  <ContextMenuGroup>
+                    <ContextMenuGroupLabel>Context</ContextMenuGroupLabel>
+                    <ContextMenuItem
+                      onSelect={() => showToast({ title: 'Copied', variant: 'success' })}
+                    >
+                      Copy
+                      <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+                    </ContextMenuItem>
+                  </ContextMenuGroup>
                   <ContextMenuSeparator />
                   <ContextMenuItem variant="danger">Remove</ContextMenuItem>
                 </ContextMenuContent>
@@ -314,18 +352,45 @@ export function App() {
         </div>
 
         <Card>
-          <CardHeader>
-            <CardTitle>Forms & Selection</CardTitle>
-            <CardDescription>
-              Field, Input, Textarea, NumberInput, Select, Combobox, Checkbox, Switch.
-            </CardDescription>
+          <CardHeader class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <CardTitle>Forms & Selection</CardTitle>
+              <CardDescription>
+                Field propagates size via context to Input, NumberInput, Textarea, Select, Combobox,
+                Checkbox, Switch, and inline Buttons.
+              </CardDescription>
+            </div>
+            <div class="flex items-center gap-1" role="group" aria-label="Form control size">
+              {CONTROL_SIZES.map((s) => (
+                <Button
+                  size="xs"
+                  variant={controlSize() === s ? 'primary' : 'secondary'}
+                  onClick={() => setControlSize(s)}
+                >
+                  {s.toUpperCase()}
+                </Button>
+              ))}
+            </div>
           </CardHeader>
           <CardContent class="grid gap-5 md:grid-cols-2">
             <div class="flex flex-col gap-4">
-              <Field label="Project Name" for="project-name" description="Used as your app slug.">
-                <Input id="project-name" placeholder="my-solid-app" />
+              <Field
+                size={controlSize()}
+                label="Project Name"
+                for="project-name"
+                description="Inline Input and Button inherit Field size."
+              >
+                <div class="flex items-center gap-2">
+                  <Input id="project-name" placeholder="my-solid-app" />
+                  <Button variant="secondary">Check</Button>
+                </div>
               </Field>
-              <Field label="Rate Limit" for="rate-limit" description="Draft-buffered NumberInput.">
+              <Field
+                size={controlSize()}
+                label="Rate Limit"
+                for="rate-limit"
+                description="Draft-buffered NumberInput."
+              >
                 <NumberInput
                   id="rate-limit"
                   value={limit()}
@@ -333,13 +398,13 @@ export function App() {
                   suffix="KB/s"
                 />
               </Field>
-              <Field label="Notes" for="notes">
+              <Field size={controlSize()} label="Notes" for="notes">
                 <Textarea id="notes" rows={3} placeholder="Write notes here..." />
               </Field>
             </div>
 
             <div class="flex flex-col gap-4">
-              <Field label="Select">
+              <Field size={controlSize()} label="Select">
                 <Select
                   options={FRAMEWORKS}
                   value={selected()}
@@ -356,7 +421,7 @@ export function App() {
                 </Select>
               </Field>
 
-              <Field label="Combobox">
+              <Field size={controlSize()} label="Combobox">
                 <Combobox
                   options={FRAMEWORKS}
                   value={comboValue()}
@@ -375,10 +440,16 @@ export function App() {
 
               <Separator />
 
-              <div class="flex flex-wrap items-center gap-6">
-                <Checkbox checked={checked()} onChange={setChecked} label="Enable notifications" />
-                <Switch checked={enabled()} onChange={setEnabled} label="Auto sync" />
-              </div>
+              <Field size={controlSize()} label="Preferences">
+                <div class="flex flex-wrap items-center gap-6 pt-0.5">
+                  <Checkbox
+                    checked={checked()}
+                    onChange={setChecked}
+                    label="Enable notifications"
+                  />
+                  <Switch checked={enabled()} onChange={setEnabled} label="Auto sync" />
+                </div>
+              </Field>
             </div>
           </CardContent>
         </Card>
@@ -390,7 +461,7 @@ export function App() {
             </CardHeader>
             <CardContent class="flex flex-col gap-4">
               <Tabs defaultValue="overview">
-                <TabsList>
+                <TabsList size={controlSize()}>
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="tokens">Tokens</TabsTrigger>
                 </TabsList>
@@ -407,7 +478,7 @@ export function App() {
                   <span>Transfer Progress</span>
                   <span class="tabular-nums">{progress()}%</span>
                 </div>
-                <Progress value={progress()} tone="brand" />
+                <Progress size={controlSize()} value={progress()} tone="brand" />
                 <div class="flex gap-2">
                   <Button
                     size="xs"
