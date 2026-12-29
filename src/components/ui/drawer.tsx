@@ -65,7 +65,7 @@ export function DrawerContent<T extends ValidComponent = 'div'>(
 
 export function DrawerHeader(props: JSX.HTMLAttributes<HTMLDivElement>) {
   const rest = omit(props, 'class')
-  return <div {...rest} class={cn('flex flex-col gap-1.5 pr-8', props.class)} />
+  return <div {...rest} class={cn('flex shrink-0 flex-col gap-1.5 pr-8', props.class)} />
 }
 
 export function DrawerFooter(props: JSX.HTMLAttributes<HTMLDivElement>) {
@@ -73,7 +73,10 @@ export function DrawerFooter(props: JSX.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       {...rest}
-      class={cn('mt-auto flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end', props.class)}
+      class={cn(
+        'mt-auto flex shrink-0 flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end',
+        props.class,
+      )}
     />
   )
 }
