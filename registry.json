@@ -367,6 +367,25 @@
       ]
     },
     {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "Kobalte RadioGroup-powered segmented single-select control with sliding indicator.",
+      "files": [
+        {
+          "path": "src/components/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@kobalte/core@^2.1.2"
+      ],
+      "registryDependencies": [
+        "banzhe/banzhe-ui/cn",
+        "banzhe/banzhe-ui/styles"
+      ]
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",

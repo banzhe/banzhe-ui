@@ -81,6 +81,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Progress } from '@/components/ui/progress'
+import { SegmentedControl, type SegmentedControlOption } from '@/components/ui/segmented-control'
 import {
   Select,
   SelectContent,
@@ -99,11 +100,32 @@ import { SimpleTooltip } from '@/components/ui/tooltip'
 import { getActiveTheme, type Theme, toggleTheme } from '@/lib/theme'
 
 const FRAMEWORKS = ['Solid 2', 'Kobalte 2', 'Tailwind v4', 'Vite+']
-const CONTROL_SIZES: ControlSize[] = ['xs', 'sm', 'md', 'lg']
+const CONTROL_SIZE_OPTIONS: SegmentedControlOption<ControlSize>[] = [
+  { value: 'xs', label: 'XS' },
+  { value: 'sm', label: 'SM' },
+  { value: 'md', label: 'MD' },
+  { value: 'lg', label: 'LG' },
+]
+const BILLING_CYCLE_OPTIONS: SegmentedControlOption<'monthly' | 'quarterly' | 'yearly'>[] = [
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'quarterly', label: 'Quarterly' },
+  { value: 'yearly', label: 'Yearly (Disabled)', disabled: true },
+]
+const DENSITY_OPTIONS: SegmentedControlOption<'compact' | 'comfortable' | 'spacious'>[] = [
+  { value: 'compact', label: 'Compact' },
+  { value: 'comfortable', label: 'Comfortable' },
+  { value: 'spacious', label: 'Spacious' },
+]
 
 export function App() {
   const [theme, setTheme] = createSignal<Theme>(getActiveTheme())
   const [controlSize, setControlSize] = createSignal<ControlSize>('md')
+  const [billingCycle, setBillingCycle] = createSignal<'monthly' | 'quarterly' | 'yearly'>(
+    'monthly',
+  )
+  const [dialogDensity, setDialogDensity] = createSignal<'compact' | 'comfortable' | 'spacious'>(
+    'comfortable',
+  )
   const [checked, setChecked] = createSignal(true)
   const [enabled, setEnabled] = createSignal(true)
   const [limit, setLimit] = createSignal<number | undefined>(512)
@@ -139,7 +161,7 @@ export function App() {
           </div>
 
           <div class="flex items-center gap-2">
-            <Badge variant="brand">24 Components</Badge>
+            <Badge variant="brand">25 Components</Badge>
             <Button
               variant="secondary"
               size="sm"
@@ -235,7 +257,20 @@ export function App() {
                       Styled with semantic tokens and smooth pop-in/pop-out motion.
                     </DialogDescription>
                   </DialogHeader>
-                  <p class="text-sm text-ink-muted">Press Escape or click the backdrop to close.</p>
+                  <div class="flex flex-col gap-3">
+                    <p class="text-sm text-ink-muted">
+                      Press Escape or click the backdrop to close.
+                    </p>
+                    <Field label="Dialog Density" size="sm">
+                      <SegmentedControl
+                        options={DENSITY_OPTIONS}
+                        value={dialogDensity()}
+                        onChange={setDialogDensity}
+                        fullWidth
+                        aria-label="Dialog density"
+                      />
+                    </Field>
+                  </div>
                   <DialogFooter>
                     <DialogClose as={Button} variant="secondary" size="sm">
                       Cancel
@@ -360,17 +395,13 @@ export function App() {
                 Checkbox, Switch, and inline Buttons.
               </CardDescription>
             </div>
-            <div class="flex items-center gap-1" role="group" aria-label="Form control size">
-              {CONTROL_SIZES.map((s) => (
-                <Button
-                  size="xs"
-                  variant={controlSize() === s ? 'primary' : 'secondary'}
-                  onClick={() => setControlSize(s)}
-                >
-                  {s.toUpperCase()}
-                </Button>
-              ))}
-            </div>
+            <SegmentedControl
+              size="xs"
+              options={CONTROL_SIZE_OPTIONS}
+              value={controlSize()}
+              onChange={setControlSize}
+              aria-label="Form control size"
+            />
           </CardHeader>
           <CardContent class="grid gap-5 md:grid-cols-2">
             <div class="flex flex-col gap-4">
@@ -448,6 +479,27 @@ export function App() {
                     label="Enable notifications"
                   />
                   <Switch checked={enabled()} onChange={setEnabled} label="Auto sync" />
+                </div>
+              </Field>
+
+              <Field
+                size={controlSize()}
+                label="Segmented Control"
+                description="Inherits Field size; supports variable-width labels, fullWidth, and disabled items."
+              >
+                <div class="flex flex-col items-start gap-2.5">
+                  <SegmentedControl
+                    options={BILLING_CYCLE_OPTIONS}
+                    value={billingCycle()}
+                    onChange={setBillingCycle}
+                    aria-label="Billing cycle"
+                  />
+                  <SegmentedControl
+                    defaultValue="comfortable"
+                    options={DENSITY_OPTIONS}
+                    fullWidth
+                    aria-label="Layout density"
+                  />
                 </div>
               </Field>
             </div>

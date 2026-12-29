@@ -95,6 +95,11 @@ const DESCRIPTIONS: Record<string, { title: string; description: string }> = {
   },
   popover: { title: 'Popover', description: 'Kobalte-powered anchored floating popover.' },
   progress: { title: 'Progress', description: 'Kobalte-powered determinate progress bar.' },
+  'segmented-control': {
+    title: 'Segmented Control',
+    description:
+      'Kobalte RadioGroup-powered segmented single-select control with sliding indicator.',
+  },
   select: { title: 'Select', description: 'Kobalte-powered custom select listbox.' },
   separator: { title: 'Separator', description: 'Kobalte-powered horizontal/vertical divider.' },
   spinner: { title: 'Spinner', description: 'Accessible animated loading spinner.' },
