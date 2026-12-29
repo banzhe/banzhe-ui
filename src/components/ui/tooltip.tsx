@@ -1,7 +1,7 @@
 import type { PolymorphicProps } from '@kobalte/core/polymorphic'
 import * as TooltipPrimitive from '@kobalte/core/tooltip'
 import { type JSX, type ValidComponent } from '@solidjs/web'
-import { omit, Show } from 'solid-js'
+import { omit, onCleanup, Show } from 'solid-js'
 import { cn } from '@/lib/cn'
 
 export const Tooltip = TooltipPrimitive.Root
@@ -60,9 +60,75 @@ function isClipped(el: HTMLElement): boolean {
   return [...el.querySelectorAll('*')].some((child) => child.scrollWidth > child.clientWidth + 1)
 }
 
+type SimpleTooltipTriggerProps = {
+  as?: keyof JSX.IntrinsicElements
+  class?: string
+  onTriggerRef: (el: HTMLElement) => void
+  children?: JSX.Element
+}
+
+function SimpleTooltipTrigger(props: SimpleTooltipTriggerProps) {
+  const ctx = TooltipPrimitive.useTooltipContext()
+  let pointerDown = false
+  let pointerDoc: Document | undefined
+
+  const handlePointerUp = () => {
+    pointerDown = false
+    pointerDoc = undefined
+  }
+
+  onCleanup(() => {
+    pointerDoc?.removeEventListener('pointerup', handlePointerUp)
+    pointerDoc = undefined
+  })
+
+  const handlePointerDown: JSX.EventHandler<HTMLElement, PointerEvent> = (e) => {
+    pointerDown = true
+    pointerDoc?.removeEventListener('pointerup', handlePointerUp)
+    pointerDoc = e.currentTarget.ownerDocument
+    pointerDoc.addEventListener('pointerup', handlePointerUp, { once: true })
+  }
+
+  const handleFocusIn: JSX.EventHandler<HTMLElement, FocusEvent> = (e) => {
+    if (e.target === e.currentTarget || pointerDown || e.defaultPrevented || ctx.isDisabled()) {
+      return
+    }
+    const target = e.target as HTMLElement | null
+    if (!target?.matches?.(':focus-visible')) return
+    if (!ctx.isOpen()) ctx.openTooltip(true)
+  }
+
+  const handleFocusOut: JSX.EventHandler<HTMLElement, FocusEvent> = (e) => {
+    const relatedTarget = e.relatedTarget as Node | null
+    if (e.currentTarget.contains(relatedTarget) || ctx.isTargetOnTooltip(relatedTarget)) {
+      return
+    }
+    if (ctx.isOpen()) ctx.hideTooltip(true)
+  }
+
+  return (
+    <TooltipTrigger
+      as={props.as ?? 'span'}
+      class={props.class}
+      ref={(el: HTMLElement) => {
+        props.onTriggerRef(el)
+      }}
+      onPointerDown={handlePointerDown}
+      onFocusIn={handleFocusIn}
+      onFocusOut={handleFocusOut}
+      data-tooltip-trigger=""
+    >
+      {props.children}
+    </TooltipTrigger>
+  )
+}
+
 /**
- * Replaces the native `title` attribute: same hover hint, rendered as the themed popover.
- * Wraps `children` in a span by default, so pass `as` when the trigger is a `div`, `li`, …
+ * Replaces the native `title` attribute: same hover and keyboard-focus hint, rendered as the themed
+ * popover. Wraps `children` in a `<span>` by default, so pass `as` when the trigger is a `div`, `li`, …
+ *
+ * To attach `aria-describedby` to `<button>` instead of the wrapper element, render:
+ * `<Tooltip><TooltipTrigger as={Button}>...</TooltipTrigger><TooltipContent>...</TooltipContent></Tooltip>`.
  *
  * The trigger always keeps its place in the tree, even while `content` is empty: swapping it
  * out would remount the element (and drop whatever state it holds) the first time a hint
@@ -86,16 +152,15 @@ export function SimpleTooltip(props: SimpleTooltipProps) {
       closeDelay={props.closeDelay ?? 0}
       gutter={props.gutter ?? 4}
     >
-      <TooltipTrigger
-        as={props.as ?? 'span'}
+      <SimpleTooltipTrigger
+        as={props.as}
         class={props.class}
-        ref={(el: HTMLElement) => {
+        onTriggerRef={(el) => {
           triggerEl = el
         }}
-        data-tooltip-trigger=""
       >
         {props.children}
-      </TooltipTrigger>
+      </SimpleTooltipTrigger>
       <Show when={hasHint()}>
         <TooltipContent class={props.contentClass}>{props.content}</TooltipContent>
       </Show>
