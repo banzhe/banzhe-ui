@@ -57,7 +57,7 @@ export function Switch<T extends ValidComponent = 'div'>(
     <SwitchPrimitive.Root
       {...rest}
       class={cn(
-        'inline-flex data-[disabled]:opacity-50',
+        'relative inline-flex data-[disabled]:opacity-50',
         ROOT_GAP_CLASSES[size()],
         props.description ? 'items-start' : 'items-center',
         props.class,
@@ -72,7 +72,7 @@ export function Switch<T extends ValidComponent = 'div'>(
         />
       </SwitchPrimitive.Control>
       <Show when={props.label || props.description}>
-        <div class="flex flex-col gap-0.5">
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
           <Show when={props.label}>
             <SwitchPrimitive.Label
               class={`cursor-pointer text-ink select-none data-[disabled]:cursor-not-allowed ${LABEL_SIZE_CLASSES[size()]}`}
