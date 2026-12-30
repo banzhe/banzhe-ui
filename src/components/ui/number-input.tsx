@@ -27,12 +27,18 @@ const SUFFIX_TEXT_CLASSES: Record<ControlSize, string> = {
 
 export interface NumberInputProps extends Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,
-  'type' | 'value' | 'onInput' | 'onChange' | 'size'
+  'type' | 'value' | 'onInput' | 'onChange' | 'size' | 'min' | 'max'
 > {
   size?: ControlSize
   value?: number
   /** Called with the parsed number, or `undefined` while the field is empty or not a number. */
   onValueChange?: (value: number | undefined) => void
+  /** Lower bound used when `clampOnBlur` is enabled. */
+  min?: number
+  /** Upper bound used when `clampOnBlur` is enabled. */
+  max?: number
+  /** Clamp the parsed value to `[min, max]` on blur; defaults to `false` so validation can flag out-of-range input. */
+  clampOnBlur?: boolean
   /** Extra classes for the inner `<input>`, e.g. a caller-specific active tone. */
   inputClass?: string
   /** Unit hint rendered inside the field, e.g. `KB/s`. */
@@ -46,6 +52,13 @@ function parseDraftNumber(raw: string): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
+function clampToBounds(value: number, min?: number, max?: number): number {
+  let next = value
+  if (min !== undefined && Number.isFinite(min) && next < min) next = min
+  if (max !== undefined && Number.isFinite(max) && next > max) next = max
+  return next
+}
+
 export function NumberInput(props: NumberInputProps) {
   const size = useControlSize(() => props.size)
   const rest = omit(
@@ -57,6 +70,9 @@ export function NumberInput(props: NumberInputProps) {
     'onValueChange',
     'onBlur',
     'suffix',
+    'min',
+    'max',
+    'clampOnBlur',
   )
   // `undefined` follows the external value; a typed string is the local draft, kept while it
   // still parses to the same external value (so intermediate "1." or "-" survive).
@@ -77,6 +93,15 @@ export function NumberInput(props: NumberInputProps) {
   )
 
   const handleBlur: JSX.FocusEventHandler<HTMLInputElement, FocusEvent> = (event) => {
+    if (props.clampOnBlur === true) {
+      const parsed = parseDraftNumber(event.currentTarget.value)
+      if (parsed !== undefined) {
+        const clamped = clampToBounds(parsed, props.min, props.max)
+        if (clamped !== parsed && clamped !== props.value) {
+          props.onValueChange?.(clamped)
+        }
+      }
+    }
     setTyped(undefined)
     if (typeof props.onBlur === 'function') {
       props.onBlur(event)
