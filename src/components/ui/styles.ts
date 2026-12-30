@@ -33,6 +33,26 @@ export function useControlSize(propSize: () => ControlSize | undefined): () => C
   return createMemo(() => inherited() ?? DEFAULT_CONTROL_SIZE)
 }
 
+export type PortalMount = Element | ShadowRoot
+
+/**
+ * Optional ancestor portal mount provider. Pass an accessor with
+ * `<PortalMountContext value={() => container}>` so reactive targets propagate
+ * without reading props in the provider body.
+ */
+export const PortalMountContext = createContext<(() => PortalMount | undefined) | null>(null)
+
+/**
+ * Returns a memoized accessor for an explicit `portalMount` prop, falling back to ancestor context.
+ * Call the accessor inside JSX, such as `<Portal mount={portalMount()}>`.
+ */
+export function usePortalMount(
+  propMount?: () => PortalMount | undefined,
+): () => PortalMount | undefined {
+  const inherited = useContext(PortalMountContext)
+  return createMemo(() => propMount?.() ?? inherited?.())
+}
+
 export const controlSizeClasses: Record<ControlSize, string> = {
   xs: 'h-7 px-2 text-xs',
   sm: 'h-8 px-2.5 text-sm',
@@ -40,11 +60,9 @@ export const controlSizeClasses: Record<ControlSize, string> = {
   lg: 'h-11 px-3.5 text-base',
 }
 
-/** Floating surface shared by listboxes, menus, and popovers. */
 export const floatingSurfaceClass =
   'z-50 min-w-[8rem] overflow-hidden rounded-xl border border-border bg-surface p-1 text-ink shadow-popover focus:outline-none'
 
-/** Row style shared by select/combobox options and menu items (Kobalte data attributes). */
 export const optionRowClass = cn(
   'relative flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none',
   'data-[highlighted]:bg-brand-soft data-[highlighted]:text-brand-hover',

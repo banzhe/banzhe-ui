@@ -3,19 +3,25 @@ import * as TooltipPrimitive from '@kobalte/core/tooltip'
 import { type JSX, type ValidComponent } from '@solidjs/web'
 import { omit, onCleanup, Show } from 'solid-js'
 import { cn } from '@/lib/cn'
+import { type PortalMount, usePortalMount } from '@/components/ui/styles'
 
 export const Tooltip = TooltipPrimitive.Root
 export const TooltipTrigger = TooltipPrimitive.Trigger
 
 type TooltipContentProps<T extends ValidComponent = 'div'> =
-  TooltipPrimitive.TooltipContentProps<T> & { class?: string; children?: JSX.Element }
+  TooltipPrimitive.TooltipContentProps<T> & {
+    class?: string
+    children?: JSX.Element
+    portalMount?: PortalMount
+  }
 
 export function TooltipContent<T extends ValidComponent = 'div'>(
   props: PolymorphicProps<T, TooltipContentProps<T>>,
 ) {
-  const rest = omit(props as TooltipContentProps, 'class')
+  const portalMount = usePortalMount(() => (props as TooltipContentProps).portalMount)
+  const rest = omit(props as TooltipContentProps, 'class', 'portalMount')
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal mount={portalMount()}>
       <TooltipPrimitive.Content
         {...rest}
         class={cn(
@@ -48,6 +54,7 @@ type SimpleTooltipProps = {
   onlyWhenTruncated?: boolean
   /** Pass a `tabindex` value, such as `0`, so keyboard Tab can focus a non-interactive trigger. */
   tabIndex?: number
+  portalMount?: PortalMount
   children?: JSX.Element
 }
 
@@ -200,7 +207,9 @@ export function SimpleTooltip(props: SimpleTooltipProps) {
         {props.children}
       </SimpleTooltipTrigger>
       <Show when={hasHint()}>
-        <TooltipContent class={props.contentClass}>{props.content}</TooltipContent>
+        <TooltipContent class={props.contentClass} portalMount={props.portalMount}>
+          {props.content}
+        </TooltipContent>
       </Show>
     </Tooltip>
   )

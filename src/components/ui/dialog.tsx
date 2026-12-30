@@ -4,12 +4,12 @@ import { X } from '@lucide/solid'
 import { type JSX, type ValidComponent } from '@solidjs/web'
 import { omit, Show } from 'solid-js'
 import { cn } from '@/lib/cn'
+import { type PortalMount, usePortalMount } from '@/components/ui/styles'
 
 export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.CloseButton
 
-/** Frosted backdrop shared by Dialog and Drawer. */
 export const overlayClass = 'ui-overlay fixed inset-0 z-50 bg-backdrop backdrop-blur-[3px]'
 
 export const closeButtonClass = cn(
@@ -25,14 +25,23 @@ type DialogContentProps<T extends ValidComponent = 'div'> =
     hideClose?: boolean
     /** Accessible label for the close button (defaults to "Close"). */
     closeLabel?: string
+    portalMount?: PortalMount
   }
 
 export function DialogContent<T extends ValidComponent = 'div'>(
   props: PolymorphicProps<T, DialogContentProps<T>>,
 ) {
-  const rest = omit(props as DialogContentProps, 'class', 'children', 'hideClose', 'closeLabel')
+  const portalMount = usePortalMount(() => (props as DialogContentProps).portalMount)
+  const rest = omit(
+    props as DialogContentProps,
+    'class',
+    'children',
+    'hideClose',
+    'closeLabel',
+    'portalMount',
+  )
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal mount={portalMount()}>
       <DialogPrimitive.Overlay class={overlayClass} />
       <div class="fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
         <DialogPrimitive.Content

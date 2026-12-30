@@ -11,8 +11,10 @@ import {
   floatingSurfaceClass,
   optionItemClassesBySize,
   optionItemIndicatorClasses,
+  type PortalMount,
   useControlSize,
   useInheritedControlSize,
+  usePortalMount,
 } from '@/components/ui/styles'
 
 const TRIGGER_BASE_CLASS =
@@ -97,15 +99,17 @@ type SelectContentProps<T extends ValidComponent = 'div'> =
     class?: string
     children?: JSX.Element
     size?: ControlSize
+    portalMount?: PortalMount
   }
 
 export function SelectContent<T extends ValidComponent = 'div'>(
   props: PolymorphicProps<T, SelectContentProps<T>>,
 ) {
   const inheritedSize = useInheritedControlSize(() => (props as SelectContentProps).size)
-  const rest = omit(props as SelectContentProps, 'class', 'children', 'size')
+  const portalMount = usePortalMount(() => (props as SelectContentProps).portalMount)
+  const rest = omit(props as SelectContentProps, 'class', 'children', 'size', 'portalMount')
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal mount={portalMount()}>
       <ControlSizeContext value={inheritedSize}>
         <SelectPrimitive.Content
           {...rest}
@@ -194,6 +198,7 @@ export interface SimpleSelectProps<T extends string = string> {
   class?: string
   triggerClass?: string
   contentClass?: string
+  portalMount?: PortalMount
   'aria-label'?: string
 }
 
@@ -210,6 +215,7 @@ export function SimpleSelect<T extends string = string>(props: SimpleSelectProps
     'class',
     'triggerClass',
     'contentClass',
+    'portalMount',
   )
   const selectedOption = () => {
     if (!('value' in props)) return undefined
@@ -241,7 +247,7 @@ export function SimpleSelect<T extends string = string>(props: SimpleSelectProps
       <SelectTrigger {...triggerRest} class={props.triggerClass} size={props.size}>
         <SelectValue<SelectOption<T>>>{(state) => state.selectedOption()?.label}</SelectValue>
       </SelectTrigger>
-      <SelectContent class={props.contentClass} size={props.size} />
+      <SelectContent class={props.contentClass} size={props.size} portalMount={props.portalMount} />
     </Select>
   )
 }

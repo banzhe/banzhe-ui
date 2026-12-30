@@ -12,8 +12,10 @@ import {
   floatingSurfaceClass,
   optionItemClassesBySize,
   optionItemIndicatorClasses,
+  type PortalMount,
   useControlSize,
   useInheritedControlSize,
+  usePortalMount,
 } from '@/components/ui/styles'
 
 const CONTROL_BASE_CLASS = 'flex items-center focus-within:border-brand focus-within:shadow-focus'
@@ -103,15 +105,20 @@ export function ComboboxInput<T extends ValidComponent = 'input'>(
 }
 
 type ComboboxContentProps<T extends ValidComponent = 'div'> =
-  ComboboxPrimitive.ComboboxContentProps<T> & { class?: string; size?: ControlSize }
+  ComboboxPrimitive.ComboboxContentProps<T> & {
+    class?: string
+    size?: ControlSize
+    portalMount?: PortalMount
+  }
 
 export function ComboboxContent<T extends ValidComponent = 'div'>(
   props: PolymorphicProps<T, ComboboxContentProps<T>>,
 ) {
   const inheritedSize = useInheritedControlSize(() => (props as ComboboxContentProps).size)
-  const rest = omit(props as ComboboxContentProps, 'class', 'size')
+  const portalMount = usePortalMount(() => (props as ComboboxContentProps).portalMount)
+  const rest = omit(props as ComboboxContentProps, 'class', 'size', 'portalMount')
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.Portal mount={portalMount()}>
       <ControlSizeContext value={inheritedSize}>
         <ComboboxPrimitive.Content
           {...rest}

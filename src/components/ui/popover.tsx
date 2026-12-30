@@ -3,7 +3,7 @@ import * as PopoverPrimitive from '@kobalte/core/popover'
 import { type JSX, type ValidComponent } from '@solidjs/web'
 import { omit } from 'solid-js'
 import { cn } from '@/lib/cn'
-import { floatingSurfaceClass } from '@/components/ui/styles'
+import { floatingSurfaceClass, type PortalMount, usePortalMount } from '@/components/ui/styles'
 
 export const Popover = PopoverPrimitive.Root
 export const PopoverTrigger = PopoverPrimitive.Trigger
@@ -11,14 +11,19 @@ export const PopoverAnchor = PopoverPrimitive.Anchor
 export const PopoverClose = PopoverPrimitive.CloseButton
 
 type PopoverContentProps<T extends ValidComponent = 'div'> =
-  PopoverPrimitive.PopoverContentProps<T> & { class?: string; children?: JSX.Element }
+  PopoverPrimitive.PopoverContentProps<T> & {
+    class?: string
+    children?: JSX.Element
+    portalMount?: PortalMount
+  }
 
 export function PopoverContent<T extends ValidComponent = 'div'>(
   props: PolymorphicProps<T, PopoverContentProps<T>>,
 ) {
-  const rest = omit(props as PopoverContentProps, 'class')
+  const portalMount = usePortalMount(() => (props as PopoverContentProps).portalMount)
+  const rest = omit(props as PopoverContentProps, 'class', 'portalMount')
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal mount={portalMount()}>
       <PopoverPrimitive.Content
         {...rest}
         class={cn('ui-popover', floatingSurfaceClass, 'w-72 p-4', props.class)}

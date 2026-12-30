@@ -13,8 +13,10 @@ import {
   menuLabelClass,
   menuSeparatorClass,
   optionRowClassesBySize,
+  type PortalMount,
   useControlSize,
   useInheritedControlSize,
+  usePortalMount,
 } from '@/components/ui/styles'
 
 /**
@@ -34,15 +36,17 @@ type ContentProps<T extends ValidComponent = 'div'> =
   ContextMenuPrimitive.ContextMenuContentProps<T> & {
     class?: string
     size?: ControlSize
+    portalMount?: PortalMount
   }
 
 export function ContextMenuContent<T extends ValidComponent = 'div'>(
   props: PolymorphicProps<T, ContentProps<T>>,
 ) {
   const inheritedSize = useInheritedControlSize(() => (props as ContentProps).size)
-  const rest = omit(props as ContentProps, 'class', 'size')
+  const portalMount = usePortalMount(() => (props as ContentProps).portalMount)
+  const rest = omit(props as ContentProps, 'class', 'size', 'portalMount')
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal mount={portalMount()}>
       <ControlSizeContext value={inheritedSize}>
         <ContextMenuPrimitive.Content
           {...rest}
@@ -160,15 +164,17 @@ type SubContentProps<T extends ValidComponent = 'div'> =
   ContextMenuPrimitive.ContextMenuSubContentProps<T> & {
     class?: string
     size?: ControlSize
+    portalMount?: PortalMount
   }
 
 export function ContextMenuSubContent<T extends ValidComponent = 'div'>(
   props: PolymorphicProps<T, SubContentProps<T>>,
 ) {
   const inheritedSize = useInheritedControlSize(() => (props as SubContentProps).size)
-  const rest = omit(props as SubContentProps, 'class', 'size')
+  const portalMount = usePortalMount(() => (props as SubContentProps).portalMount)
+  const rest = omit(props as SubContentProps, 'class', 'size', 'portalMount')
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal mount={portalMount()}>
       <ControlSizeContext value={inheritedSize}>
         <ContextMenuPrimitive.SubContent
           {...rest}

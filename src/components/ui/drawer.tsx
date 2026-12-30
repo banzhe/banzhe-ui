@@ -5,6 +5,7 @@ import { type JSX, type ValidComponent } from '@solidjs/web'
 import { merge, omit, Show } from 'solid-js'
 import { cn } from '@/lib/cn'
 import { closeButtonClass, overlayClass } from '@/components/ui/dialog'
+import { type PortalMount, usePortalMount } from '@/components/ui/styles'
 
 export const Drawer = DialogPrimitive.Root
 export const DrawerTrigger = DialogPrimitive.Trigger
@@ -31,16 +32,18 @@ type DrawerContentProps<T extends ValidComponent = 'div'> =
     hideClose?: boolean
     /** Accessible label for the close button (defaults to "Close"). */
     closeLabel?: string
+    portalMount?: PortalMount
   }
 
 export function DrawerContent<T extends ValidComponent = 'div'>(
   props: PolymorphicProps<T, DrawerContentProps<T>>,
 ) {
   const merged = merge({ side: 'right' as DrawerSide }, props as DrawerContentProps)
-  const rest = omit(merged, 'class', 'children', 'side', 'hideClose', 'closeLabel')
+  const portalMount = usePortalMount(() => merged.portalMount)
+  const rest = omit(merged, 'class', 'children', 'side', 'hideClose', 'closeLabel', 'portalMount')
   const side = () => merged.side ?? 'right'
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal mount={portalMount()}>
       <DialogPrimitive.Overlay class={overlayClass} />
       <DialogPrimitive.Content
         {...rest}

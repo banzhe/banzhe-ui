@@ -59,7 +59,7 @@ const DESCRIPTIONS: Record<string, { title: string; description: string }> = {
   styles: {
     title: 'Shared UI Surface & Size Styles',
     description:
-      'Control size scale, ControlSizeContext, floating surface, option row, label, and separator classes.',
+      'Control size scale, ControlSizeContext, PortalMountContext, floating surface, option row, label, and separator classes.',
   },
   alert: {
     title: 'Alert',
