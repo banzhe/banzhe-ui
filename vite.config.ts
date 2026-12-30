@@ -2,10 +2,26 @@ import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import solid from '@solidjs/vite-plugin'
 import { defineConfig } from 'vite-plus'
+import { getThemeInitScript } from './src/lib/theme'
 
 export default defineConfig(({ command }) => ({
   base: process.env.VITE_BASE_PATH || '/',
-  plugins: [solid(), tailwindcss()],
+  plugins: [
+    solid(),
+    tailwindcss(),
+    {
+      name: 'inject-theme-init',
+      transformIndexHtml() {
+        return [
+          {
+            tag: 'script',
+            children: getThemeInitScript(),
+            injectTo: 'head',
+          },
+        ]
+      },
+    },
+  ],
   lint: {
     ignorePatterns: ['dist/**'],
     options: {

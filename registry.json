@@ -65,11 +65,23 @@
       "name": "theme",
       "type": "registry:lib",
       "title": "Theme Helper",
-      "description": "Lightweight data-theme light/dark toggle and localStorage persistence helper.",
+      "description": "Lightweight data-theme helper with system preference fallback, FOUC-prevention script, and localStorage persistence.",
       "files": [
         {
           "path": "src/lib/theme.ts",
           "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "busy",
+      "type": "registry:hook",
+      "title": "Delayed Busy Hook",
+      "description": "Delayed visual loading signal with minimum visible duration to avoid spinner flicker.",
+      "files": [
+        {
+          "path": "src/hooks/busy.ts",
+          "type": "registry:hook"
         }
       ]
     },

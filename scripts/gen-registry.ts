@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -33,13 +33,13 @@ const HOST_PEERS = new Set(['solid-js', '@solidjs/web'])
 
 interface RegistryFile {
   path: string
-  type: 'registry:ui' | 'registry:lib' | 'registry:file'
+  type: 'registry:ui' | 'registry:lib' | 'registry:hook' | 'registry:file'
   target?: string
 }
 
 interface RegistryItem {
   name: string
-  type: 'registry:ui' | 'registry:lib' | 'registry:item'
+  type: 'registry:ui' | 'registry:lib' | 'registry:hook' | 'registry:item'
   title: string
   description: string
   dependencies?: string[]
@@ -48,13 +48,19 @@ interface RegistryItem {
 }
 
 const DESCRIPTIONS: Record<string, { title: string; description: string }> = {
+  busy: {
+    title: 'Delayed Busy Hook',
+    description:
+      'Delayed visual loading signal with minimum visible duration to avoid spinner flicker.',
+  },
   cn: {
     title: 'Class Merge Utility',
     description: 'clsx + tailwind-merge configured with custom card/popover/focus tokens.',
   },
   theme: {
     title: 'Theme Helper',
-    description: 'Lightweight data-theme light/dark toggle and localStorage persistence helper.',
+    description:
+      'Lightweight data-theme helper with system preference fallback, FOUC-prevention script, and localStorage persistence.',
   },
   styles: {
     title: 'Shared UI Surface & Size Styles',
@@ -161,6 +167,12 @@ function parseSourceDeps(relPath: string): {
       continue
     }
 
+    if (spec.startsWith('@/hooks/')) {
+      const hookName = spec.slice('@/hooks/'.length)
+      regDeps.add(registryRef(hookName))
+      continue
+    }
+
     if (spec.startsWith('@/components/ui/')) {
       const uiName = spec.slice('@/components/ui/'.length)
       regDeps.add(registryRef(uiName))
@@ -189,6 +201,40 @@ function toTitle(name: string): string {
     .split('-')
     .map((part) => (part[0] ? part[0].toUpperCase() + part.slice(1) : ''))
     .join(' ')
+}
+
+function scanRegistryDir(
+  relDir: string,
+  type: 'registry:lib' | 'registry:hook' | 'registry:ui',
+  exts: readonly string[],
+  fallbackSuffix: string,
+): RegistryItem[] {
+  const absDir = join(ROOT_DIR, relDir)
+  if (!existsSync(absDir)) return []
+
+  const items: RegistryItem[] = []
+  for (const file of readdirSync(absDir).sort()) {
+    if (!exts.some((ext) => file.endsWith(ext))) continue
+    const name = basename(file, extname(file))
+    const relPath = `${relDir}/${file}`
+    const { dependencies, registryDependencies } = parseSourceDeps(relPath)
+    const meta = DESCRIPTIONS[name] ?? {
+      title: toTitle(name),
+      description: `${name} ${fallbackSuffix}.`,
+    }
+
+    const item: RegistryItem = {
+      name,
+      type,
+      title: meta.title,
+      description: meta.description,
+      files: [{ path: relPath, type }],
+    }
+    if (dependencies.length > 0) item.dependencies = dependencies
+    if (registryDependencies.length > 0) item.registryDependencies = registryDependencies
+    items.push(item)
+  }
+  return items
 }
 
 function buildItems(): RegistryItem[] {
@@ -241,44 +287,13 @@ function buildItems(): RegistryItem[] {
   })
 
   // 3. Utility modules in src/lib/
-  for (const file of readdirSync(join(ROOT_DIR, 'src/lib')).sort()) {
-    if (!file.endsWith('.ts')) continue
-    const name = basename(file, extname(file))
-    const relPath = `src/lib/${file}`
-    const { dependencies, registryDependencies } = parseSourceDeps(relPath)
-    const meta = DESCRIPTIONS[name] ?? { title: toTitle(name), description: `${name} utility.` }
+  items.push(...scanRegistryDir('src/lib', 'registry:lib', ['.ts'], 'utility'))
 
-    const item: RegistryItem = {
-      name,
-      type: 'registry:lib',
-      title: meta.title,
-      description: meta.description,
-      files: [{ path: relPath, type: 'registry:lib' }],
-    }
-    if (dependencies.length > 0) item.dependencies = dependencies
-    if (registryDependencies.length > 0) item.registryDependencies = registryDependencies
-    items.push(item)
-  }
+  // 4. Reactive hooks in src/hooks/
+  items.push(...scanRegistryDir('src/hooks', 'registry:hook', ['.ts', '.tsx'], 'hook'))
 
-  // 4. UI components & shared styles in src/components/ui/
-  for (const file of readdirSync(join(ROOT_DIR, 'src/components/ui')).sort()) {
-    if (!file.endsWith('.ts') && !file.endsWith('.tsx')) continue
-    const name = basename(file, extname(file))
-    const relPath = `src/components/ui/${file}`
-    const { dependencies, registryDependencies } = parseSourceDeps(relPath)
-    const meta = DESCRIPTIONS[name] ?? { title: toTitle(name), description: `${name} component.` }
-
-    const item: RegistryItem = {
-      name,
-      type: 'registry:ui',
-      title: meta.title,
-      description: meta.description,
-      files: [{ path: relPath, type: 'registry:ui' }],
-    }
-    if (dependencies.length > 0) item.dependencies = dependencies
-    if (registryDependencies.length > 0) item.registryDependencies = registryDependencies
-    items.push(item)
-  }
+  // 5. UI components & shared styles in src/components/ui/
+  items.push(...scanRegistryDir('src/components/ui', 'registry:ui', ['.ts', '.tsx'], 'component'))
 
   return items
 }

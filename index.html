@@ -21,14 +21,6 @@
         background: var(--color-canvas, #0b1220);
       }
     </style>
-    <script>
-      // Must match DEFAULT_STORAGE_KEY ('ui-theme') in src/lib/theme.ts.
-      try {
-        if (localStorage.getItem('ui-theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark'
-        }
-      } catch {}
-    </script>
   </head>
   <body>
     <div id="root"></div>
