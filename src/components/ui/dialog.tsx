@@ -34,11 +34,11 @@ export function DialogContent<T extends ValidComponent = 'div'>(
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay class={overlayClass} />
-      <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
         <DialogPrimitive.Content
           {...rest}
           class={cn(
-            'ui-dialog relative flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col gap-4 overflow-y-auto',
+            'ui-dialog relative flex max-h-full w-full max-w-lg flex-col gap-4 overflow-y-auto',
             'rounded-2xl border border-border bg-surface p-6 text-ink shadow-popover focus:outline-none',
             props.class,
           )}

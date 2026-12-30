@@ -17,8 +17,10 @@ export {
 export type DrawerSide = 'right' | 'bottom'
 
 const SIDE_CLASSES: Record<DrawerSide, string> = {
-  right: 'inset-y-0 right-0 h-full w-full max-w-md border-l rounded-l-2xl',
-  bottom: 'inset-x-0 bottom-0 max-h-[85dvh] w-full border-t rounded-t-2xl',
+  right:
+    'inset-y-0 right-0 h-full w-full max-w-md border-l rounded-l-2xl pt-[calc(1.5rem+env(safe-area-inset-top))] pr-[calc(1.5rem+env(safe-area-inset-right))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]',
+  bottom:
+    'inset-x-0 bottom-0 max-h-[85dvh] w-full border-t rounded-t-2xl pr-[calc(1.5rem+env(safe-area-inset-right))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] pl-[calc(1.5rem+env(safe-area-inset-left))]',
 }
 
 type DrawerContentProps<T extends ValidComponent = 'div'> =
@@ -52,7 +54,11 @@ export function DrawerContent<T extends ValidComponent = 'div'>(
         {merged.children}
         <Show when={!merged.hideClose}>
           <DialogPrimitive.CloseButton
-            class={closeButtonClass}
+            class={cn(
+              closeButtonClass,
+              side() === 'right' &&
+                'top-[calc(0.75rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))]',
+            )}
             aria-label={merged.closeLabel ?? 'Close'}
           >
             <X />

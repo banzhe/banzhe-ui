@@ -80,7 +80,7 @@ export function AppToaster() {
   return (
     <Portal>
       <ToastPrimitive.Region duration={5000} limit={4} swipeDirection="right">
-        <ToastPrimitive.List class="fixed right-0 bottom-0 z-[100] m-0 flex w-full max-w-sm list-none flex-col gap-2 p-4 outline-none" />
+        <ToastPrimitive.List class="fixed right-0 bottom-0 z-[100] m-0 flex w-full max-w-sm list-none flex-col gap-2 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] outline-none" />
       </ToastPrimitive.Region>
     </Portal>
   )
