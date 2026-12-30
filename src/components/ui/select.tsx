@@ -176,3 +176,72 @@ export function SelectLabel<T extends ValidComponent = 'span'>(
     />
   )
 }
+
+export interface SelectOption<T extends string = string> {
+  label: string
+  value: T
+  disabled?: boolean
+}
+
+export interface SimpleSelectProps<T extends string = string> {
+  options: readonly SelectOption<T>[]
+  value?: T | null
+  onChange?: (value: T) => void
+  placeholder?: string
+  disabled?: boolean
+  id?: string
+  size?: ControlSize
+  class?: string
+  triggerClass?: string
+  contentClass?: string
+  'aria-label'?: string
+}
+
+/** Convenience wrapper over `Select` for simple `{ label, value }` option lists. */
+export function SimpleSelect<T extends string = string>(props: SimpleSelectProps<T>) {
+  const triggerRest = omit(
+    props,
+    'options',
+    'value',
+    'onChange',
+    'placeholder',
+    'disabled',
+    'size',
+    'class',
+    'triggerClass',
+    'contentClass',
+  )
+  const selectedOption = () => {
+    if (!('value' in props)) return undefined
+    if (props.value == null) return null
+    return props.options.find((option) => option.value === props.value) ?? null
+  }
+
+  return (
+    <Select<SelectOption<T>>
+      class={props.class}
+      disabled={props.disabled}
+      itemComponent={(itemProps) => (
+        <SelectItem item={itemProps.item} size={props.size}>
+          {itemProps.item.rawValue.label}
+        </SelectItem>
+      )}
+      onChange={(option) => {
+        if (option) {
+          props.onChange?.(option.value)
+        }
+      }}
+      optionDisabled="disabled"
+      optionTextValue="label"
+      optionValue="value"
+      options={props.options as SelectOption<T>[]}
+      placeholder={props.placeholder}
+      value={selectedOption()}
+    >
+      <SelectTrigger {...triggerRest} class={props.triggerClass} size={props.size}>
+        <SelectValue<SelectOption<T>>>{(state) => state.selectedOption()?.label}</SelectValue>
+      </SelectTrigger>
+      <SelectContent class={props.contentClass} size={props.size} />
+    </Select>
+  )
+}
