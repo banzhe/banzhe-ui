@@ -9,7 +9,7 @@ export const inputBaseClass = cn(
   'placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150',
   'hover:border-border-strong focus-visible:border-brand focus-visible:shadow-focus focus-visible:outline-none',
   'disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-60',
-  'aria-invalid:border-coral aria-invalid:focus-visible:shadow-[0_0_0_3px_rgb(244_63_94/0.2)]',
+  'aria-invalid:border-coral aria-invalid:focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-coral)_20%,transparent)]',
 )
 
 export const inputClassesBySize: Record<ControlSize, string> = {
