@@ -1,15 +1,20 @@
 import {
   Bell,
   ChevronDown,
+  CircleAlert,
+  CircleCheck,
   Inbox,
+  Info,
   Menu,
   Moon,
   PanelRight,
   SlidersHorizontal,
   Sparkles,
   Sun,
+  TriangleAlert,
 } from '@lucide/solid'
 import { createSignal, Show } from 'solid-js'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -86,10 +91,13 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  type SelectOption,
   SelectTrigger,
   SelectValue,
+  SimpleSelect,
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { type ControlSize } from '@/components/ui/styles'
 import { Switch } from '@/components/ui/switch'
@@ -100,6 +108,12 @@ import { SimpleTooltip } from '@/components/ui/tooltip'
 import { getActiveTheme, type Theme, toggleTheme } from '@/lib/theme'
 
 const FRAMEWORKS = ['Solid 2', 'Kobalte 2', 'Tailwind v4', 'Vite+']
+const REGION_OPTIONS: readonly SelectOption<'us-east' | 'eu-west' | 'ap-northeast' | 'legacy'>[] = [
+  { value: 'us-east', label: 'US East (Virginia)' },
+  { value: 'eu-west', label: 'EU West (Frankfurt)' },
+  { value: 'ap-northeast', label: 'AP Northeast (Tokyo)' },
+  { value: 'legacy', label: 'Legacy Region (Unavailable)', disabled: true },
+]
 const CONTROL_SIZE_OPTIONS: SegmentedControlOption<ControlSize>[] = [
   { value: 'xs', label: 'XS' },
   { value: 'sm', label: 'SM' },
@@ -129,7 +143,11 @@ export function App() {
   const [checked, setChecked] = createSignal(true)
   const [enabled, setEnabled] = createSignal(true)
   const [limit, setLimit] = createSignal<number | undefined>(512)
+  const [concurrency, setConcurrency] = createSignal<number | undefined>(4)
   const [selected, setSelected] = createSignal<string | null>('Kobalte 2')
+  const [region, setRegion] = createSignal<
+    'us-east' | 'eu-west' | 'ap-northeast' | 'legacy' | null
+  >(null)
   const [comboValue, setComboValue] = createSignal<string | null>('Solid 2')
   const [showHidden, setShowHidden] = createSignal(false)
   const [progress, setProgress] = createSignal(68)
@@ -161,7 +179,7 @@ export function App() {
           </div>
 
           <div class="flex items-center gap-2">
-            <Badge variant="brand">25 Components</Badge>
+            <Badge variant="brand">27 Components</Badge>
             <Button
               variant="secondary"
               size="sm"
@@ -429,6 +447,22 @@ export function App() {
                   suffix="KB/s"
                 />
               </Field>
+              <Field
+                size={controlSize()}
+                label="Max Concurrency"
+                for="max-concurrency"
+                description="Clamped to 1–16 on blur (clampOnBlur)."
+              >
+                <NumberInput
+                  id="max-concurrency"
+                  value={concurrency()}
+                  onValueChange={setConcurrency}
+                  min={1}
+                  max={16}
+                  clampOnBlur
+                  suffix="jobs"
+                />
+              </Field>
               <Field size={controlSize()} label="Notes" for="notes">
                 <Textarea id="notes" rows={3} placeholder="Write notes here..." />
               </Field>
@@ -450,6 +484,22 @@ export function App() {
                   </SelectTrigger>
                   <SelectContent />
                 </Select>
+              </Field>
+
+              <Field
+                size={controlSize()}
+                label="SimpleSelect"
+                for="deploy-region"
+                description="Supports null unselected state so placeholder is shown."
+              >
+                <SimpleSelect
+                  id="deploy-region"
+                  options={REGION_OPTIONS}
+                  value={region()}
+                  onChange={setRegion}
+                  placeholder="Choose a deployment region..."
+                  aria-label="Deployment region"
+                />
               </Field>
 
               <Field size={controlSize()} label="Combobox">
@@ -505,6 +555,76 @@ export function App() {
             </div>
           </CardContent>
         </Card>
+
+        <div class="grid gap-6 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Alerts</CardTitle>
+              <CardDescription>
+                Semantic callouts with accessible contrast in light and dark themes.
+              </CardDescription>
+            </CardHeader>
+            <CardContent class="flex flex-col gap-3">
+              <Alert>
+                <Info />
+                <AlertTitle>Neutral status</AlertTitle>
+                <AlertDescription>
+                  General update rendered with role=&quot;status&quot; by default.
+                </AlertDescription>
+              </Alert>
+              <Alert variant="info">
+                <Info />
+                <AlertTitle>Update available</AlertTitle>
+                <AlertDescription>
+                  Registry metadata was refreshed from the latest schema.
+                </AlertDescription>
+              </Alert>
+              <Alert variant="success">
+                <CircleCheck />
+                <AlertTitle>Deployment succeeded</AlertTitle>
+                <AlertDescription>All checks passed and assets are live.</AlertDescription>
+              </Alert>
+              <Alert variant="warning">
+                <TriangleAlert />
+                <AlertTitle>Approaching quota</AlertTitle>
+                <AlertDescription>
+                  Warning alerts announce immediately with role=&quot;alert&quot;.
+                </AlertDescription>
+              </Alert>
+              <Alert variant="danger">
+                <CircleAlert />
+                <AlertTitle>Sync failed</AlertTitle>
+                <AlertDescription>
+                  Unable to reach the upstream endpoint. Verify credentials and retry.
+                </AlertDescription>
+              </Alert>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Skeleton</CardTitle>
+              <CardDescription>
+                Minimal loading placeholders respecting prefers-reduced-motion.
+              </CardDescription>
+            </CardHeader>
+            <CardContent class="flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <Skeleton class="size-10 shrink-0 rounded-full" />
+                <div class="flex flex-1 flex-col gap-2">
+                  <Skeleton class="h-4 w-2/5" />
+                  <Skeleton class="h-3 w-3/4" />
+                </div>
+              </div>
+              <Skeleton class="h-24 w-full" />
+              <div class="grid grid-cols-3 gap-2">
+                <Skeleton class="h-8" />
+                <Skeleton class="h-8" />
+                <Skeleton class="h-8" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         <div class="grid gap-6 md:grid-cols-2">
           <Card>
