@@ -46,6 +46,8 @@ type SimpleTooltipProps = {
    * resized window is re-judged), never once at mount.
    */
   onlyWhenTruncated?: boolean
+  /** Pass a `tabindex` value, such as `0`, so keyboard Tab can focus a non-interactive trigger. */
+  tabIndex?: number
   children?: JSX.Element
 }
 
@@ -53,16 +55,47 @@ function hasContent(content: JSX.Element | string | null | undefined): boolean {
   return content !== undefined && content !== null && content !== ''
 }
 
-/** Whether `el` is clipped horizontally, either itself or through one of its `truncate` children. */
-function isClipped(el: HTMLElement): boolean {
-  if (el.scrollWidth > el.clientWidth + 1) return true
-  // A chip truncates its inner name span, so the trigger's own box never overflows.
-  return [...el.querySelectorAll('*')].some((child) => child.scrollWidth > child.clientWidth + 1)
+function isClippingOverflow(overflow: string): boolean {
+  return overflow === 'hidden' || overflow === 'clip'
+}
+
+function isElementClipped(el: HTMLElement): boolean {
+  const overflowsX = el.scrollWidth > el.clientWidth + 1
+  const overflowsY = el.scrollHeight > el.clientHeight + 1
+  if (!overflowsX && !overflowsY) return false
+
+  const style = (el.ownerDocument.defaultView ?? window).getComputedStyle(el)
+  if (overflowsX && isClippingOverflow(style.overflowX)) return true
+  // Fixed-height nowrap boxes can report scrollHeight > clientHeight without truncating text.
+  return overflowsY && isClippingOverflow(style.overflowY) && style.whiteSpace !== 'nowrap'
+}
+
+function isClipped(root: HTMLElement): boolean {
+  if (isElementClipped(root)) return true
+
+  let node = root.firstElementChild
+  while (node) {
+    if (node instanceof HTMLElement) {
+      if (isElementClipped(node)) return true
+      if (node.firstElementChild) {
+        node = node.firstElementChild
+        continue
+      }
+    }
+
+    while (node && !node.nextElementSibling) {
+      node = node.parentElement === root ? null : node.parentElement
+    }
+    node = node ? node.nextElementSibling : null
+  }
+
+  return false
 }
 
 type SimpleTooltipTriggerProps = {
   as?: keyof JSX.IntrinsicElements
   class?: string
+  tabIndex?: number
   onTriggerRef: (el: HTMLElement) => void
   children?: JSX.Element
 }
@@ -70,23 +103,26 @@ type SimpleTooltipTriggerProps = {
 function SimpleTooltipTrigger(props: SimpleTooltipTriggerProps) {
   const ctx = TooltipPrimitive.useTooltipContext()
   let pointerDown = false
-  let pointerDoc: Document | undefined
+  let pointerWin: Window | undefined
 
-  const handlePointerUp = () => {
+  const resetPointerDown = () => {
     pointerDown = false
-    pointerDoc = undefined
+    if (!pointerWin) return
+    pointerWin.removeEventListener('pointerup', resetPointerDown)
+    pointerWin.removeEventListener('pointercancel', resetPointerDown)
+    pointerWin.removeEventListener('blur', resetPointerDown)
+    pointerWin = undefined
   }
 
-  onCleanup(() => {
-    pointerDoc?.removeEventListener('pointerup', handlePointerUp)
-    pointerDoc = undefined
-  })
+  onCleanup(resetPointerDown)
 
   const handlePointerDown: JSX.EventHandler<HTMLElement, PointerEvent> = (e) => {
+    resetPointerDown()
     pointerDown = true
-    pointerDoc?.removeEventListener('pointerup', handlePointerUp)
-    pointerDoc = e.currentTarget.ownerDocument
-    pointerDoc.addEventListener('pointerup', handlePointerUp, { once: true })
+    pointerWin = e.currentTarget.ownerDocument.defaultView ?? window
+    pointerWin.addEventListener('pointerup', resetPointerDown, { once: true })
+    pointerWin.addEventListener('pointercancel', resetPointerDown, { once: true })
+    pointerWin.addEventListener('blur', resetPointerDown, { once: true })
   }
 
   const handleFocusIn: JSX.EventHandler<HTMLElement, FocusEvent> = (e) => {
@@ -110,6 +146,7 @@ function SimpleTooltipTrigger(props: SimpleTooltipTriggerProps) {
     <TooltipTrigger
       as={props.as ?? 'span'}
       class={props.class}
+      tabindex={props.tabIndex}
       ref={(el: HTMLElement) => {
         props.onTriggerRef(el)
       }}
@@ -155,6 +192,7 @@ export function SimpleTooltip(props: SimpleTooltipProps) {
       <SimpleTooltipTrigger
         as={props.as}
         class={props.class}
+        tabIndex={props.tabIndex}
         onTriggerRef={(el) => {
           triggerEl = el
         }}

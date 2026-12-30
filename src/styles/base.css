@@ -13,6 +13,22 @@
     text-rendering: optimizeLegibility;
   }
 
+  :lang(zh) {
+    text-autospace: normal;
+    text-spacing-trim: trim-start;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp,
+  input,
+  textarea,
+  .font-mono {
+    text-autospace: no-autospace;
+    text-spacing-trim: normal;
+  }
+
   *,
   ::before,
   ::after {
