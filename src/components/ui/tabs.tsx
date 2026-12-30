@@ -52,7 +52,7 @@ export function TabsList<T extends ValidComponent = 'div'>(
       <TabsPrimitive.List
         {...rest}
         class={cn(
-          'relative inline-flex items-center bg-surface-subtle ring-1 ring-border ring-inset',
+          'relative inline-flex max-w-full items-center overflow-x-auto bg-surface-subtle ring-1 ring-border ring-inset',
           LIST_SIZE_CLASSES[size()],
           props.class,
         )}
@@ -80,7 +80,7 @@ export function TabsTrigger<T extends ValidComponent = 'button'>(
     <TabsPrimitive.Trigger
       {...rest}
       class={cn(
-        'relative z-10 inline-flex cursor-pointer select-none items-center justify-center font-medium whitespace-nowrap text-ink-muted',
+        'relative z-10 inline-flex shrink-0 cursor-pointer select-none items-center justify-center font-medium whitespace-nowrap text-ink-muted',
         'transition-colors hover:text-ink focus-visible:shadow-focus focus-visible:outline-none',
         'data-[selected]:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         TRIGGER_SIZE_CLASSES[size()],
