@@ -9,7 +9,10 @@ export function Card(props: DivProps) {
   return (
     <div
       {...rest}
-      class={cn('rounded-card border border-border bg-surface text-ink shadow-card', props.class)}
+      class={cn(
+        'min-w-0 rounded-card border border-border bg-surface text-ink shadow-card',
+        props.class,
+      )}
     />
   )
 }
@@ -36,7 +39,7 @@ export function CardDescription(props: JSX.HTMLAttributes<HTMLParagraphElement>)
 
 export function CardContent(props: DivProps) {
   const rest = omit(props, 'class')
-  return <div {...rest} class={cn('p-5 pt-0', props.class)} />
+  return <div {...rest} class={cn('min-w-0 p-5 pt-0', props.class)} />
 }
 
 export function CardFooter(props: DivProps) {
