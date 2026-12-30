@@ -74,6 +74,24 @@
       ]
     },
     {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Accessible callout banner with semantic variants, title, and description.",
+      "files": [
+        {
+          "path": "src/components/ui/alert.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "banzhe/banzhe-ui/cn"
+      ]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
@@ -389,7 +407,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "Kobalte-powered custom select listbox.",
+      "description": "Kobalte-powered custom select listbox with SimpleSelect convenience wrapper.",
       "files": [
         {
           "path": "src/components/ui/select.tsx",
@@ -419,6 +437,21 @@
       ],
       "dependencies": [
         "@kobalte/core@^2.1.2"
+      ],
+      "registryDependencies": [
+        "banzhe/banzhe-ui/cn"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Minimal animated loading placeholder with reduced-motion support.",
+      "files": [
+        {
+          "path": "src/components/ui/skeleton.tsx",
+          "type": "registry:ui"
+        }
       ],
       "registryDependencies": [
         "banzhe/banzhe-ui/cn"

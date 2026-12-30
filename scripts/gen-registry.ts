@@ -61,6 +61,10 @@ const DESCRIPTIONS: Record<string, { title: string; description: string }> = {
     description:
       'Control size scale, ControlSizeContext, floating surface, option row, label, and separator classes.',
   },
+  alert: {
+    title: 'Alert',
+    description: 'Accessible callout banner with semantic variants, title, and description.',
+  },
   badge: { title: 'Badge', description: 'Status and metadata badge with semantic variants.' },
   button: {
     title: 'Button',
@@ -100,8 +104,15 @@ const DESCRIPTIONS: Record<string, { title: string; description: string }> = {
     description:
       'Kobalte RadioGroup-powered segmented single-select control with sliding indicator.',
   },
-  select: { title: 'Select', description: 'Kobalte-powered custom select listbox.' },
+  select: {
+    title: 'Select',
+    description: 'Kobalte-powered custom select listbox with SimpleSelect convenience wrapper.',
+  },
   separator: { title: 'Separator', description: 'Kobalte-powered horizontal/vertical divider.' },
+  skeleton: {
+    title: 'Skeleton',
+    description: 'Minimal animated loading placeholder with reduced-motion support.',
+  },
   spinner: { title: 'Spinner', description: 'Accessible animated loading spinner.' },
   switch: { title: 'Switch', description: 'Kobalte-powered toggle switch.' },
   tabs: { title: 'Tabs', description: 'Kobalte-powered tabbed navigation.' },
